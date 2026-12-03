@@ -198,7 +198,7 @@
           "type": "link",
           "label": "바로 하기",
           "url": "https://syoa12345-beep.github.io/BV-KOREA-Converter/app.html",
-          "note": "",
+          "note": "음원은 빠름 · 영상은 웹에서 느림",
           "action": "open"
         },
         {
@@ -216,7 +216,8 @@
         "쇼츠(9:16)",
         "클라이맥스 자동 자르기",
         "전체 이름 바꾸기"
-      ]
+      ],
+      "notice": "⚡ 음원은 빠르게 변환됩니다\n🐢 영상은 웹에서 하면 느립니다\n(영상은 Windows용 권장)"
     }
   },
   "page": {
