@@ -53,3 +53,14 @@ body[data-program] [data-video],body[data-program-template] [data-video]{max-wid
 
 /* 상세 설명: 입력한 줄바꿈 그대로, 낱말 중간에서 끊지 않기 */
 [data-description]{white-space:pre-line;word-break:keep-all}
+
+/* 첫 페이지: PC 화면을 넓게 */
+@media(min-width:1000px){
+body[data-page="home"] .wrap{width:min(1760px,calc(100% - 64px))}
+body[data-page="home"] .hero{padding:48px 0 40px}
+body[data-page="home"] .cards{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+}
+/* 넓어져도 위쪽 사진이 프로그램 카드를 덮지 않게 크기 제한 */
+@media(min-width:1300px){
+body[data-page="home"] .page-float:not(.pg-moved){left:auto!important;right:0;top:34px!important;width:min(var(--w),600px)!important}
+}
