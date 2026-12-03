@@ -70,9 +70,12 @@ function applyPage(root,data,previews={}){const page=data.page||{},texts=page.te
   root.querySelectorAll('.page-block').forEach(x=>x.remove());
   const programs=root.querySelector('.cards')?.closest('section');if(!programs)return;
   const main=programs.parentNode,els={hero:main.querySelector('.hero'),programs};
-  (page.blocks||[]).forEach((b,i)=>{const el=document.createElement('section');el.className='page-block';el.dataset.block=i;el.style.margin='36px 0';el.innerHTML=blockHtml(b,previews);const n=Number(style.textSize);if(n>=11&&n<=28)el.style.fontSize=n+'px';els[b.id||'b'+i]=el});
+  (page.blocks||[]).forEach((b,i)=>{const el=document.createElement('section');el.className='page-block';el.dataset.block=i;el.style.margin='36px 0';el.innerHTML=blockHtml(b,previews);const n=Number(style.textSize);if(n>=11&&n<=28)el.style.fontSize=n+'px';els[b.id||'b'+i]=el;if(b.pos)floatAt(el,b.pos)});
   pageOrder(page).forEach(id=>{const el=els[id];if(el){el.dataset.sec=id;main.appendChild(el)}});
 }
+// 자유 배치: 넓은 화면에서는 지정한 자리에, 좁은 화면(스마트폰)에서는 순서대로 표시
+function floatAt(el,pos){const num=(v,min,max)=>Math.min(max,Math.max(min,Number(v)||0));el.classList.add('page-float');el.style.setProperty('--x',num(pos.x,0,90)+'%');el.style.setProperty('--y',num(pos.y,0,20000)+'px');el.style.setProperty('--w',num(pos.w,10,100)+'%')}
+document.head.insertAdjacentHTML('beforeend','<style>@media(min-width:900px){main:has(>.page-float){position:relative}main>.page-float{position:absolute;left:var(--x);top:var(--y);width:var(--w);margin:0!important;z-index:2}}</style>');
 // 화면 위에서 아래로 놓이는 순서: 'hero'(큰 제목), 'programs'(목록), 추가한 칸들
 function pageOrder(page){const blocks=page.blocks||[],ids=blocks.map((b,i)=>b.id||'b'+i);
   let order=(page.order||[]).filter(x=>x==='hero'||x==='programs'||ids.includes(x));

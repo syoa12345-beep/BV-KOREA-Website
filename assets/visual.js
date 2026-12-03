@@ -41,12 +41,22 @@ const page=()=>{const p=data.page||(data.page={});p.texts=p.texts||{};p.blocks=p
 function decorate(){
   applyPage(box,data,previews);
   for(const [key,sel] of Object.entries(PAGE_TEXTS)){const el=box.querySelector(sel);if(!el)continue;el.dataset.edit=key;el.onclick=()=>{const holder={[key]:el.textContent};editText(el,holder,key,v=>{page().texts[key]=v;changed()})}}
-  box.querySelectorAll('.page-block').forEach(el=>{const i=Number(el.dataset.block),b=data.page.blocks[i];const tools=document.createElement('div');tools.style.cssText='display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px;font-size:12px';tools.innerHTML='<button type="button" class="pill pill-btn" data-a="edit">고치기</button><button type="button" class="pill pill-btn" data-a="del">삭제</button>';el.prepend(tools);
+  box.querySelectorAll('.page-block').forEach(el=>{const i=Number(el.dataset.block),b=data.page.blocks[i];const tools=document.createElement('div');tools.style.cssText='display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px;font-size:12px';tools.innerHTML=`<span class="pill pill-btn" data-a="free" style="cursor:move;touch-action:none">✥ 자유 이동</span>${b.pos?'<button type="button" class="pill pill-btn" data-a="dock">제자리로</button>':''}<button type="button" class="pill pill-btn" data-a="edit">고치기</button><button type="button" class="pill pill-btn" data-a="del">삭제</button>`;el.prepend(tools);
+    freeDrag(el,tools.querySelector('[data-a=free]'),i);const dock=tools.querySelector('[data-a=dock]');if(dock)dock.onclick=()=>{delete page().blocks[i].pos;changed()};
     tools.querySelector('[data-a=edit]').onclick=()=>editBlock(b.type,i);
     tools.querySelector('[data-a=del]').onclick=()=>{if(confirm('이 칸을 삭제할까요?')){page().blocks.splice(i,1);changed()}}});
   sectionTools();
   box.querySelectorAll('[data-addblock]').forEach(b=>b.onclick=()=>editBlock(b.dataset.addblock));
   box.querySelector('#vStyle').onclick=editStyle;
+}
+function freeDrag(el,handle,i){
+  handle.onpointerdown=e=>{e.preventDefault();if(innerWidth<900)return status('자유 이동은 PC처럼 넓은 화면에서 할 수 있습니다.',true);
+    const main=el.parentNode,m=main.getBoundingClientRect(),r=el.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;
+    const w=page().blocks[i].pos?.w||(page().blocks[i].type==='text'?35:40);let pos=null;
+    const moveTo=ev=>{const now=main.getBoundingClientRect();pos={x:Math.round(Math.min(100-w,Math.max(0,(ev.clientX-Math.min(dx,now.width*w/100-20)-now.left)/now.width*100))*10)/10,y:Math.round(Math.max(0,ev.clientY-dy-now.top)),w};main.style.position='relative';floatAt(el,pos);
+      if(ev.clientY<80)box.scrollBy(0,-14);else if(ev.clientY>innerHeight-130)box.scrollBy(0,14)};
+    const up=()=>{removeEventListener('pointermove',moveTo);removeEventListener('pointerup',up);if(pos){page().blocks[i].pos=pos;changed()}};
+    addEventListener('pointermove',moveTo);addEventListener('pointerup',up)};
 }
 // 큰 제목 / 프로그램 목록 / 추가한 칸의 순서
 function layout(){const p=page();p.blocks.forEach((b,i)=>{if(!b.id)b.id='b'+i});return pageOrder(p)}
