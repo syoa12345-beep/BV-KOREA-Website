@@ -119,7 +119,7 @@
       "visible": true,
       "version": "1.9",
       "platforms": "안드로이드 6.0 이상 (아이폰 설치 불가)",
-      "description": "【안드로이드 전용】 스마트폰에 설치해서 사용하는 BV Player입니다.",
+      "description": "【안드로이드 전용】 블루투스 자동 연결! 스마트폰에 설치해서 사용하는 BV Player입니다.",
       "longDescription": "BV Player 스마트폰용 APK 안내 페이지입니다.",
       "repository": "",
       "youtube": "",
@@ -179,7 +179,8 @@
           "align": "left"
         }
       ],
-      "notice": "⚠ 안드로이드 전용\n(아이폰 설치 불가)"
+      "notice": "⚠ 안드로이드 전용\n(아이폰 설치 불가)",
+      "highlight": "🚗 블루투스 자동 연결\n차량·이어폰이 연결되면 자동 실행"
     },
     "bv-converter": {
       "name": "BV_KOREA TOTAL CONVERTER",

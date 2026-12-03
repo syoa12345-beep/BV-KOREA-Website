@@ -229,3 +229,11 @@ renderDetail=function(data,id){baseRenderDetailNotice(data,id);document.querySel
   const n=document.createElement('div');n.dataset.notice='';n.textContent=p.notice;
   n.style.cssText='display:table;margin:14px auto;padding:12px 26px;border-radius:99px;background:#ffd23f;color:#1a1200;font-size:clamp(18px,5vw,24px);font-weight:900;line-height:1.4;text-align:center;white-space:pre-line';
   title.after(n)};
+
+// 상세 페이지: 대표 기능 강조 띠 (프로그램의 highlight 값)
+const baseRenderDetailHighlight=renderDetail;
+renderDetail=function(data,id){baseRenderDetailHighlight(data,id);document.querySelector('[data-highlight]')?.remove();
+  const p=data?.programs?.[id],title=document.querySelector('[data-name]');if(!p||p.visible===false||!p.highlight||!title)return;
+  const h=document.createElement('div');h.dataset.highlight='';h.textContent=p.highlight;
+  h.style.cssText='display:table;margin:0 auto 14px;padding:12px 26px;border-radius:99px;background:linear-gradient(90deg,#7de3f4,#779cff);color:#07101c;font-size:clamp(17px,4.6vw,22px);font-weight:900;line-height:1.4;text-align:center;white-space:pre-line';
+  (document.querySelector('[data-notice]')||title).after(h)};
