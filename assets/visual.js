@@ -65,11 +65,10 @@ function canvasTools(){
     el.querySelectorAll('[data-edit]').forEach(x=>{x.onclick=null});el.onclick=null;
     el.querySelectorAll('img,iframe').forEach(x=>{x.draggable=false;x.style.pointerEvents='none'});
     el.onpointerdown=e=>{
-      if(e.button!==0||e.target.closest('button,input,textarea'))return;
+      if(e.button!==0||e.target.closest('button,input,textarea,.v-grip'))return;
       e.preventDefault();e.stopPropagation();document.activeElement&&document.activeElement.blur();
       if(!el.isConnected){el=box.querySelector(`[data-item="${key}"]`);if(!el)return}
-      if(key.startsWith('card:'))return cardDrag(e,el,key);
-      const sx=e.clientX,sy=e.clientY,start={...(page().items[key]||{})},unit=Math.min(1160,innerWidth-40)/1160,target=el;let next=null;
+      el.style.transition='none';const sx=e.clientX,sy=e.clientY,start={...(page().items[key]||{})},unit=Math.min(1160,innerWidth-40)/1160,target=el;let next=null;
       const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!next&&Math.hypot(dx,dy)<5)return;if(innerWidth<900){status('위치 옮기기는 PC처럼 넓은 화면에서 할 수 있습니다.',true);return}
         next={...start,x:Math.round((start.x||0)+dx/unit),y:Math.round((start.y||0)+dy)};itemStyle(target,next);const fix=snap(target);if(fix.dx||fix.dy){next={...next,x:Math.round(next.x+fix.dx/unit),y:Math.round(next.y+fix.dy)};itemStyle(target,next)}};
       const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);clearGuides();selected=key;if(next){page().items[key]=next;changed()}else showPanel()};
@@ -96,20 +95,6 @@ function freePhoto(el,b){
   const img=el.querySelector('img');if(img){img.style.width='100%'}
   el.onpointerdown=e=>start(e,false);grip.onpointerdown=e=>start(e,true);
 }
-// 카드는 끌어다 놓으면 칸에 맞춰 자리만 바뀝니다
-function cardDrag(e,el,key){
-  const id=key.slice(5),sx=e.clientX,sy=e.clientY;let dragging=false,target=null;
-  const clear=()=>box.querySelectorAll('.cards>.program-card').forEach(c=>c.style.boxShadow='');
-  const mv=ev=>{if(!dragging&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;dragging=true;el.style.opacity='.6';el.style.pointerEvents='none';el.style.transition='none';el.style.transform=`translate(${ev.clientX-sx}px,${ev.clientY-sy}px)`;el.style.zIndex=9;
-    clear();slotGuides(el);target=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('#visualPanel .cards>.program-card')||null;if(target)target.style.boxShadow='0 0 0 4px #7de3f4';
-    if(ev.clientY<90)box.scrollBy(0,-14);else if(ev.clientY>innerHeight-130)box.scrollBy(0,14)};
-  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);clear();clearGuides();selected=key;
-    if(!dragging)return showPanel();
-    const ids=sortedPrograms(data,true).map(x=>x[0]),to=target?(target.dataset.id?ids.indexOf(target.dataset.id):ids.length-1):-1;
-    selected='';const it=page().items[key];if(it){delete it.x;delete it.y}
-    if(to>=0&&target!==el)move(id,to);else render()};
-  addEventListener('pointermove',mv);addEventListener('pointerup',up);
-}
 // 맞춤 점선: 끄는 동안 다른 요소의 가장자리·가운데와 맞으면 점선을 보이고 붙입니다
 const clearGuides=()=>box.querySelectorAll('.v-guide').forEach(x=>x.remove());
 function guide(css){const d=document.createElement('div');d.className='v-guide';d.style.cssText='position:fixed;z-index:55;pointer-events:none;'+css;box.appendChild(d)}
@@ -122,20 +107,44 @@ function snap(el,resize){
   if(y)guide(`top:${y.at}px;left:0;right:0;border-top:2px dashed #ffd166`);
   return {dx:x?x.d:0,dy:y?y.d:0};
 }
-function slotGuides(dragged){clearGuides();box.querySelectorAll('.cards>.program-card').forEach(c=>{if(c===dragged)return;const r=c.getBoundingClientRect();guide(`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border:2px dashed #ffd166;border-radius:20px;box-sizing:border-box`)})}
+// 지금 보고 있는 화면 가운데쯤의 자리
+function spot(){const m=box.querySelector('main').getBoundingClientRect();return {x:35,y:Math.max(0,Math.round(innerHeight*0.3-m.top))}}
+const blockIndex=key=>page().blocks.findIndex((b,i)=>'block:'+(b.id||'b'+i)===key);
+const isFree=key=>{const b=key.startsWith('block:')&&page().blocks[blockIndex(key)];return !!(b&&b.mode==='free'&&b.pos)};
+function layer(key,dir){const z=Object.values(page().items).map(v=>v.z||0);itemOf(key).z=dir>0?Math.min(40,Math.max(0,...z)+1):0;if(dir<0)for(const [k,v] of Object.entries(page().items))if(k!==key)v.z=Math.min(40,(v.z||0)+1);changed()}
+function copyBlock(key){const i=blockIndex(key);if(i<0)return;const b=JSON.parse(JSON.stringify(page().blocks[i]));b.id='b'+Date.now().toString(36);if(b.pos){b.pos.x=Math.min(90,b.pos.x+3);b.pos.y+=30}page().blocks.push(b);selected='block:'+b.id;changed()}
+function removeBlock(key){const i=blockIndex(key);if(i<0)return;const p=page();p.blocks.forEach((b,j)=>{if(!b.id)b.id='b'+j});p.blocks.splice(i,1);delete p.items[key];selected='';changed()}
+function sizeGrip(key,el){
+  if(isFree(key))return;
+  if(!el.classList.contains('pg-moved'))el.style.position='relative';
+  const grip=document.createElement('span');grip.className='v-grip';grip.title='끌어서 크기 조절';grip.style.cssText='position:absolute;right:-9px;bottom:-9px;width:18px;height:18px;border-radius:5px;background:#7de3f4;border:2px solid #fff;cursor:nwse-resize;touch-action:none;z-index:5';el.appendChild(grip);
+  grip.onpointerdown=e=>{e.preventDefault();e.stopPropagation();if(innerWidth<900)return status('크기 조절은 PC처럼 넓은 화면에서 할 수 있습니다.',true);
+    el.style.transition='none';const start={...(page().items[key]||{})},from=start.size||100,r=el.getBoundingClientRect(),base=Math.hypot(r.width,r.height)/2,cx=r.left+r.width/2,cy=r.top+r.height/2;let next=null;
+    const mv=ev=>{const size=Math.round(Math.min(300,Math.max(30,from*Math.hypot(ev.clientX-cx,ev.clientY-cy)/base)));next={...start,size};itemStyle(el,next)};
+    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(next){page().items[key]=next;changed()}};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)};
+}
+document.addEventListener('keydown',e=>{
+  if(box.hidden||!selected||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
+  const step=e.shiftKey?10:1,move={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
+  if(move){e.preventDefault();if(isFree(selected)){const b=page().blocks[blockIndex(selected)];b.pos={...b.pos,x:Math.min(90,Math.max(0,Math.round((b.pos.x+move[0]/11.6)*10)/10)),y:Math.max(0,b.pos.y+move[1])}}else{const it=itemOf(selected);it.x=(it.x||0)+move[0];it.y=(it.y||0)+move[1]}changed()}
+  else if(e.key==='Delete'&&selected.startsWith('block:')){e.preventDefault();removeBlock(selected)}
+});
 function showPanel(){
-  box.querySelector('.v-panel')?.remove();
+  box.querySelector('.v-panel')?.remove();box.querySelectorAll('.v-grip').forEach(x=>x.remove());
   box.querySelectorAll('[data-item]').forEach(x=>x.style.outline='');
   const found=pageItems(box,data).find(x=>x.key===selected);if(!found)return;
-  const {key,el,name}=found,st=page().items[key]||{};el.style.outline='2px solid #7de3f4';
+  const {key,el,name}=found,st=page().items[key]||{};el.style.outline='2px solid #7de3f4';sizeGrip(key,el);
   const panel=document.createElement('div');panel.className='v-panel';
-  panel.style.cssText='position:fixed;right:14px;top:86px;z-index:60;width:230px;max-width:calc(100% - 28px);padding:14px;border:1px solid #7de3f4;border-radius:16px;background:#101622;color:#edf3fb;font-size:13px;display:grid;gap:9px';
+  panel.style.cssText='position:fixed;right:14px;top:86px;z-index:60;width:230px;max-width:calc(100% - 28px);padding:14px;border:1px solid #7de3f4;border-radius:16px;background:#101622;color:#edf3fb;font-size:13px;display:grid;gap:7px;max-height:calc(100% - 180px);overflow:auto';
   const actions=textEditor(key,el);
-  panel.innerHTML=`<b>${esc(name)}</b><label style="display:flex;justify-content:space-between;align-items:center">글자 색<input type="color" data-c="color" value="${okColor(st.color)||'#edf3fb'}"></label><label style="display:flex;justify-content:space-between;align-items:center">배경 색<input type="color" data-c="bg" value="${okColor(st.bg)||'#101622'}"></label><label>크기 <span data-sv>${st.size||100}%</span><input type="range" min="30" max="300" step="5" value="${st.size||100}" data-size style="width:100%"></label>${actions.map((a,i)=>`<button type="button" class="pill pill-btn" data-act="${i}">${a[0]}</button>`).join('')}<button type="button" class="pill pill-btn" data-reset>처음 모양으로</button><button type="button" class="pill pill-btn" data-x>닫기</button>`;
+  panel.innerHTML=`<b>${esc(name)}</b><label style="display:flex;justify-content:space-between;align-items:center">글자 색<input type="color" data-c="color" value="${okColor(st.color)||'#edf3fb'}"></label><label style="display:flex;justify-content:space-between;align-items:center">배경 색<input type="color" data-c="bg" value="${okColor(st.bg)||'#101622'}"></label><label>크기 <span data-sv>${st.size||100}%</span><input type="range" min="30" max="300" step="5" value="${st.size||100}" data-size style="width:100%"></label>${actions.map((a,i)=>`<button type="button" class="pill pill-btn" data-act="${i}">${a[0]}</button>`).join('')}<button type="button" class="pill pill-btn" data-z="1">맨 앞으로</button><button type="button" class="pill pill-btn" data-z="-1">맨 뒤로</button>${key.startsWith('block:')?'<button type="button" class="pill pill-btn" data-copy>복제</button><button type="button" class="pill pill-btn" data-remove>삭제</button>':''}<button type="button" class="pill pill-btn" data-reset>처음 모양으로</button><button type="button" class="pill pill-btn" data-x>닫기</button>`;
   box.appendChild(panel);
   panel.querySelectorAll('[data-c]').forEach(i=>i.onchange=()=>{itemOf(key)[i.dataset.c]=i.value;changed()});
   const range=panel.querySelector('[data-size]');range.oninput=()=>{panel.querySelector('[data-sv]').textContent=range.value+'%';itemStyle(el,{...st,size:Number(range.value)})};range.onchange=()=>{itemOf(key).size=Number(range.value);changed()};
   panel.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>actions[Number(b.dataset.act)][1]());
+  panel.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>layer(key,Number(b.dataset.z)));
+  const cp=panel.querySelector('[data-copy]');if(cp)cp.onclick=()=>copyBlock(key);const rm=panel.querySelector('[data-remove]');if(rm)rm.onclick=()=>removeBlock(key);
   panel.querySelector('[data-reset]').onclick=()=>{delete page().items[key];if(key.startsWith('block:'))delete page().blocks[Number(el.dataset.block)].pos;changed()};
   panel.querySelector('[data-x]').onclick=()=>{selected='';showPanel()};
 }
@@ -153,15 +162,15 @@ async function shrink(f){
 async function putImage(file,prefix){const f=await shrink(file);const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'}[f.type];const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});const path=`assets/programs/${prefix}-${Date.now()}.${ext}`;await api(`/repos/${owner}/${repo}/contents/${path}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`Upload image ${path}`,content:url.split(',')[1]})});previews[path]=url;return path}
 function editBlock(type,index){
   const old=index===undefined?null:page().blocks[index],b=old?{...old}:{type,where:'bottom'};
-  const fields=type==='text'?`<div class="field"><label>글</label><textarea name="text" style="min-height:160px">${esc(b.text||'')}</textarea></div><label class="check"><input type="checkbox" name="center" ${b.align==='center'?'checked':''}> 가운데 정렬</label>`:type==='image'?`<div class="field"><label>사진 ${b.src?'(바꿀 때만 선택)':''}</label><input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><div class="field"><label>넣는 방식</label><select name="mode"><option value="free" ${!old||b.mode==='free'?'selected':''}>원하는 곳에 놓기 (끌어서 이동·크기 조절)</option><option value="normal" ${old&&(b.mode||'normal')==='normal'?'selected':''}>글처럼 한 칸 차지</option><option value="background" ${b.mode==='background'?'selected':''}>화면 배경으로 깔기</option><option value="pip" ${b.mode==='pip'?'selected':''}>한쪽에 띄우기 (PIP)</option></select></div><div class="field"><label>PIP 위치</label><select name="corner">${[['rb','오른쪽 아래'],['lb','왼쪽 아래'],['rt','오른쪽 위'],['lt','왼쪽 위']].map(([v,t])=>`<option value="${v}" ${b.corner===v?'selected':''}>${t}</option>`).join('')}</select></div><div class="field"><label>PIP 크기 (10~60%)</label><input type="range" name="width" min="10" max="60" value="${Number(b.width)||25}"></div><div class="field"><label>배경 진하기 (연하게 ↔ 진하게)</label><input type="range" name="opacity" min="5" max="100" value="${Number(b.opacity)||35}"></div>`:`<div class="field"><label>유튜브 영상 주소</label><input name="url" value="${esc(b.url||'')}" placeholder="https://youtu.be/..."></div>`;
+  const fields=type==='text'?`<div class="field"><label>글</label><textarea name="text" style="min-height:160px">${esc(b.text||'')}</textarea></div><label class="check"><input type="checkbox" name="center" ${b.align==='center'?'checked':''}> 가운데 정렬</label>`:type==='image'?`<div class="field"><label>사진 ${b.src?'(바꿀 때만 선택)':''}</label><input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><div class="field"><label>넣는 방식</label><select name="mode"><option value="free" ${!old||b.mode==='free'?'selected':''}>원하는 곳에 놓기 (끌어서 이동·크기 조절)</option><option value="normal" ${old&&(b.mode||'normal')==='normal'?'selected':''}>글처럼 한 칸 차지</option><option value="background" ${b.mode==='background'?'selected':''}>화면 배경으로 깔기</option><option value="pip" ${b.mode==='pip'?'selected':''}>한쪽에 띄우기 (PIP)</option></select></div><div class="field"><label>PIP 위치</label><select name="corner">${[['rb','오른쪽 아래'],['lb','왼쪽 아래'],['rt','오른쪽 위'],['lt','왼쪽 위']].map(([v,t])=>`<option value="${v}" ${b.corner===v?'selected':''}>${t}</option>`).join('')}</select></div><div class="field"><label>PIP 크기 (10~60%)</label><input type="range" name="width" min="10" max="60" value="${Number(b.width)||25}"></div><div class="field"><label>배경 진하기 (연하게 ↔ 진하게)</label><input type="range" name="opacity" min="5" max="100" value="${Number(b.opacity)||35}"></div>`:`<div class="field"><label>유튜브 영상 주소</label><input name="url" value="${esc(b.url||'')}" placeholder="https://youtu.be/..."></div><label class="check"><input type="checkbox" name="autoplay" ${b.autoplay?'checked':''}> 들어오면 자동 재생 (소리 끔, 반복)</label>`;
   modal(`<h2>${old?'고치기':'새 칸 넣기'}</h2>${fields}${old?'':'<div class="field"><label>넣을 위치</label><select name="where"><option value="bottom">프로그램 아래</option><option value="top">프로그램 위</option></select></div>'}`,async el=>{
     if(type==='text'){b.text=el.text.value.trim();if(!b.text)throw Error('글을 입력하세요.');b.align=el.center.checked?'center':'left'}
     else if(type==='image'){const f=el.file.files[0];if(f)b.src=await putImage(f,'page');if(!b.src)throw Error('사진을 선택하세요.');
       const mode=el.mode.value;if(mode!==(b.mode||'normal')){delete b.pos;if(old&&page().items)delete page().items['block:'+(b.id||'b'+index)]}
       b.mode=mode;b.corner=el.corner.value;
-      if(mode==='free'&&!b.pos){const m=box.querySelector('main').getBoundingClientRect();b.pos={x:35,y:Math.max(0,Math.round(innerHeight*0.3-m.top)),w:30}}b.width=Number(el.width.value);b.opacity=Number(el.opacity.value)}
-    else{b.url=el.url.value.trim();if(!ytId(b.url))throw Error('영상 하나의 주소를 넣어 주세요. (채널 주소는 안 됩니다)')}
-    if(old)page().blocks[index]=b;else{b.where=el.where.value;b.id='b'+Date.now().toString(36);page().blocks.push(b)}});
+      if(mode==='free'&&!b.pos)b.pos={...spot(),w:30};b.width=Number(el.width.value);b.opacity=Number(el.opacity.value)}
+    else{b.url=el.url.value.trim();if(!ytId(b.url))throw Error('영상 하나의 주소를 넣어 주세요. (채널 주소는 안 됩니다)');b.autoplay=el.autoplay.checked}
+    if(old)page().blocks[index]=b;else{b.where=el.where.value;b.id='b'+Date.now().toString(36);if(type!=='image'){b.mode='free';b.pos={...spot(),w:type==='text'?35:40}}page().blocks.push(b)}});
 }
 function editStyle(){
   const st=page().style;
@@ -175,7 +184,7 @@ function editStyle(){
 function tidyCards(){for(const k of Object.keys(page().items||{}))if(k.startsWith('card:')){delete page().items[k].x;delete page().items[k].y;delete page().items[k].size}}
 function editCards(){
   const st=page().style;
-  const dlg=modal(`<h2>카드 전체</h2><div class="field"><label>모든 카드 크기 <span data-v>${st.cardSize||100}%</span></label><input type="range" name="size" min="60" max="140" step="5" value="${st.cardSize||100}"></div><div class="field"><label>정렬</label><select name="align">${[['left','왼쪽'],['center','가운데'],['right','오른쪽']].map(([v,t])=>`<option value="${v}" ${(st.cardAlign||'left')===v?'selected':''}>${t}</option>`).join('')}</select></div><label class="check"><input type="checkbox" name="tidy" checked> 하나씩 옮기거나 키운 카드도 똑같이 맞추기</label><button type="button" class="btn" data-tidy>지금 가지런히 정렬</button>`,async el=>{
+  const dlg=modal(`<h2>카드 전체</h2><p class="admin-note">카드는 끌면 놓은 자리에 남습니다. 순서만 바꾸려면 ◀ ▶ 를 쓰세요.</p><div class="field"><label>모든 카드 크기 <span data-v>${st.cardSize||100}%</span></label><input type="range" name="size" min="60" max="140" step="5" value="${st.cardSize||100}"></div><div class="field"><label>정렬</label><select name="align">${[['left','왼쪽'],['center','가운데'],['right','오른쪽']].map(([v,t])=>`<option value="${v}" ${(st.cardAlign||'left')===v?'selected':''}>${t}</option>`).join('')}</select></div><label class="check"><input type="checkbox" name="tidy"> 하나씩 옮기거나 키운 카드도 똑같이 맞추기</label><button type="button" class="btn" data-tidy>지금 가지런히 정렬</button>`,async el=>{
     const n=Number(el.size.value);if(n!==100)st.cardSize=n;else delete st.cardSize;
     if(el.align.value!=='left')st.cardAlign=el.align.value;else delete st.cardAlign;
     if(el.tidy.checked)tidyCards()});
