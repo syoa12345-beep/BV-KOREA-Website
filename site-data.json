@@ -95,7 +95,7 @@
         {
           "id": "pstitle",
           "type": "text",
-          "text": "추가 기능 설명 영상",
+          "text": "업그레이드 영상",
           "align": "center"
         },
         {
@@ -109,7 +109,8 @@
         "주요 기능 소개",
         "다운로드 및 업데이트 안내",
         "사용법 영상 연결"
-      ]
+      ],
+      "videoTitle": "설치·사용 영상"
     },
     "bv-player-apk": {
       "name": "BV Player APK(스마트폰용)",

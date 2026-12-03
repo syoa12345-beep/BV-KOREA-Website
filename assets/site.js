@@ -142,7 +142,7 @@ renderHome=function(data){baseRenderHome(data);if(data)applyPage(document,data)}
 const baseRenderDetail=renderDetail;
 renderDetail=function(data,id){baseRenderDetail(data,id);const p=data?.programs?.[id],grid=document.querySelector('.detail-grid');document.querySelector('[data-video]')?.remove();
   const vid=p&&p.visible!==false?ytId(p.youtube):'';if(!vid||!grid)return;
-  const box=document.createElement('section');box.dataset.video='';box.className='wrap';box.style.cssText='margin:0 auto 36px;width:100%';box.innerHTML=blockHtml({type:'youtube',url:p.youtube});grid.before(box)};
+  const box=document.createElement('section');box.dataset.video='';box.className='wrap';box.style.cssText='margin:0 auto 36px;width:100%';box.innerHTML=(p.videoTitle?`<h3 style="text-align:center">${escapeHtml(p.videoTitle)}</h3>`:'')+blockHtml({type:'youtube',url:p.youtube});grid.before(box)};
 
 // 상세 페이지: 설명 사진들
 const baseRenderDetail2=renderDetail;
