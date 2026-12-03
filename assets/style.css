@@ -33,3 +33,20 @@
 .hero-image{object-fit:contain;border:0;border-radius:0;background:transparent;width:96px;height:96px}
 .prog-row .symbol.has-img{width:40px;height:40px}
 .img-preview{object-fit:contain;border:0;border-radius:0;background:transparent}
+
+/* ---------- 상세 페이지 꾸미기 ---------- */
+body[data-program] .subhero,body[data-program-template] .subhero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:28px 0 36px;padding:56px 24px 44px;border:1px solid var(--line);border-radius:32px;background:radial-gradient(circle at 50% 0%,#1d3a55 0%,#101a2a 45%,#0c111b 100%)}
+body[data-program] .subhero .hero-image,body[data-program-template] .subhero .hero-image{width:128px;height:128px;margin:0 0 22px;filter:drop-shadow(0 18px 30px #0008)}
+body[data-program] .subhero p,body[data-program-template] .subhero p{max-width:640px;margin-left:auto;margin-right:auto;word-break:keep-all}
+body[data-program] .subhero .meta-row,body[data-program] .subhero .actions,body[data-program-template] .subhero .meta-row,body[data-program-template] .subhero .actions{justify-content:center}
+body[data-program] .detail-grid,body[data-program-template] .detail-grid{grid-template-columns:1fr;gap:24px;max-width:920px;margin-left:auto;margin-right:auto}
+body[data-program] .detail-grid .panel h2,body[data-program-template] .detail-grid .panel h2{text-align:center;margin-bottom:22px}
+body[data-program] .version-list,body[data-program-template] .version-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+body[data-program] .version,body[data-program-template] .version{flex-direction:column;justify-content:space-between;align-items:stretch;gap:18px;text-align:center;padding:24px 18px;margin:0}
+body[data-program] .version .pill,body[data-program-template] .version .pill{text-align:center;padding:13px 16px;font-size:13px;font-weight:700}
+body[data-program] .version a.pill,body[data-program] .version button.pill,body[data-program-template] .version a.pill,body[data-program-template] .version button.pill{background:linear-gradient(135deg,var(--cyan),var(--blue));border-color:transparent;color:#07111b}
+body[data-program] .feature-list,body[data-program-template] .feature-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:0}
+body[data-program] .feature-list li,body[data-program-template] .feature-list li{border:1px solid var(--line);border-radius:14px;padding:16px 16px 16px 40px;background:#121b28;word-break:keep-all}
+body[data-program] .feature-list li::before,body[data-program-template] .feature-list li::before{left:16px;top:16px}
+body[data-program] [data-video],body[data-program-template] [data-video]{max-width:920px}
+@media(max-width:600px){body[data-program] .subhero,body[data-program-template] .subhero{padding:34px 16px 30px;border-radius:24px}body[data-program] .subhero h1,body[data-program-template] .subhero h1{font-size:36px}}
