@@ -198,14 +198,14 @@
           "type": "link",
           "label": "바로 하기",
           "url": "https://syoa12345-beep.github.io/BV-KOREA-Converter/app.html",
-          "note": "음원은 빠름 · 영상은 웹에서 느림",
+          "note": "음원 변환용 · 영상은 느립니다",
           "action": "open"
         },
         {
           "type": "link",
           "label": "Windows 다운로드",
           "url": "https://github.com/syoa12345-beep/BV-KOREA-Converter/releases/latest/download/BV_KOREA_TOTAL_CONVERTER.exe",
-          "note": ""
+          "note": "영상 변환은 이것을 받아서 하세요"
         }
       ],
       "repository": "",
@@ -217,7 +217,7 @@
         "클라이맥스 자동 자르기",
         "전체 이름 바꾸기"
       ],
-      "notice": "⚡ 음원은 빠르게 변환됩니다\n🐢 영상은 웹에서 하면 느립니다\n(영상은 Windows용 권장)"
+      "notice": "🎬 영상 변환은 다운로드해서 하세요\n(아래 「Windows 다운로드」)\n⚡ 음원 변환은 웹에서도 빠릅니다"
     }
   },
   "page": {
