@@ -50,3 +50,6 @@ body[data-program] .feature-list li,body[data-program-template] .feature-list li
 body[data-program] .feature-list li::before,body[data-program-template] .feature-list li::before{left:16px;top:16px}
 body[data-program] [data-video],body[data-program-template] [data-video]{max-width:920px}
 @media(max-width:600px){body[data-program] .subhero,body[data-program-template] .subhero{padding:34px 16px 30px;border-radius:24px}body[data-program] .subhero h1,body[data-program-template] .subhero h1{font-size:36px}}
+
+/* 상세 설명: 입력한 줄바꿈 그대로, 낱말 중간에서 끊지 않기 */
+[data-description]{white-space:pre-line;word-break:keep-all}
