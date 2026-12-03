@@ -144,6 +144,38 @@ renderDetail=function(data,id){baseRenderDetail2(data,id);const p=data?.programs
   const list=p&&p.visible!==false?(p.gallery||[]).map(safeImg).filter(Boolean):[];if(!list.length||!grid)return;
   const box=document.createElement('section');box.dataset.gallery='';box.style.cssText='display:grid;gap:18px;max-width:920px;margin:0 auto 36px';box.innerHTML=list.map(src=>blockHtml({type:'image',src})).join('');grid.before(box)};
 
+// 상세 페이지에 추가한 글·사진·영상과 바탕
+const baseRenderDetail3=renderDetail;
+renderDetail=function(data,id){baseRenderDetail3(data,id);document.querySelectorAll('[data-extra],.page-bg').forEach(x=>x.remove());
+  const p=data?.programs?.[id],main=document.querySelector('main'),shown=p&&p.visible!==false,style=(shown&&p.style)||{};
+  applyBackground(document.body,style);wallPhoto(document,style);if(!shown||!main||p.blank)return;
+  for(const b of p.blocks||[]){const el=document.createElement('section');el.dataset.extra='';el.style.cssText='max-width:920px;margin:0 auto 36px';el.innerHTML=blockHtml(b);main.appendChild(el)}};
+
+// 빈 바탕 상세 페이지: p.free 의 조각들을 정한 자리에 놓습니다 (스마트폰은 위에서부터 차례로)
+function freeEl(p,b,previews={}){const el=document.createElement('section'),num=(v,min,max)=>Math.min(max,Math.max(min,Number(v)||0));el.className='free-block';el.style.margin='0 0 18px';
+  if(b.type==='download'){const v=(p.versions||[])[b.i];if(!v)return null;const u=safeUrl(v.url),text=`${v.lock?'🔒 ':''}${escapeHtml(v.label)}`;
+    el.innerHTML=u&&!v.lock&&v.type!=='file'?`<a class="free-btn" href="${u}" target="_blank" rel="noopener">${text}</a>`:`<button type="button" class="free-btn" ${v.lock||v.type==='file'?'':'disabled'}>${text}${v.lock||v.type==='file'?'':' (준비 중)'}</button>`}
+  else el.innerHTML=blockHtml(b,previews);
+  const media=el.querySelector('img,iframe');if(media){media.style.width='100%';media.style.maxWidth='100%'}
+  if(b.size)el.style.fontSize=num(b.size,11,120)+'px';
+  if(okColor(b.color)){el.style.color=b.color;const btn=el.querySelector('.free-btn');if(btn)btn.style.color=b.color}
+  if(okColor(b.bg)){const t=el.querySelector('.free-btn');if(t)t.style.background=b.bg;else{el.style.background=b.bg;el.style.padding='14px';el.style.borderRadius='16px'}}
+  if(b.z!==undefined){el.style.zIndex=b.z<0?-1:num(b.z,0,40)+2;el.style.position='relative'}
+  if(b.pos){floatAt(el,b.pos);if(b.z!==undefined)el.style.position=''}
+  return el}
+document.head.insertAdjacentHTML('beforeend','<style>.free-btn{display:block;width:100%;padding:.9em 1em;border:0;border-radius:99px;background:linear-gradient(90deg,#7de3f4,#779cff);color:#07101c;font:inherit;font-weight:800;text-align:center;cursor:pointer}.free-btn:disabled{opacity:.55;cursor:default}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>@media(max-width:899px){.free-main{display:flex;flex-direction:column}}</style>');
+function fitFree(main){const fit=()=>{main.style.minHeight='';if(innerWidth<900)return;let h=500;main.querySelectorAll(':scope>.free-block').forEach(el=>h=Math.max(h,el.offsetTop+el.offsetHeight));main.style.minHeight=h+60+'px'};
+  fit();main.querySelectorAll('img').forEach(im=>im.addEventListener('load',fit))}
+const baseRenderDetail4=renderDetail;
+renderDetail=function(data,id){const main=document.querySelector('main');main?.querySelectorAll('[data-hidden-by-blank]').forEach(x=>{x.style.display='';delete x.dataset.hiddenByBlank});main?.querySelectorAll('.free-block').forEach(x=>x.remove());if(main){main.style.minHeight='';main.classList.remove('free-main')}
+  baseRenderDetail4(data,id);const p=data?.programs?.[id];if(!main||!p||p.visible===false||!p.blank)return;
+  [...main.children].forEach(x=>{x.style.display='none';x.dataset.hiddenByBlank=''});main.style.position='relative';
+  main.classList.add('free-main');const rank=[...(p.free||[])].sort((a,b)=>(a.pos?.y||0)-(b.pos?.y||0));
+  for(const b of p.free||[]){const el=freeEl(p,b);if(!el)continue;el.style.order=rank.indexOf(b);main.appendChild(el);const v=b.type==='download'&&p.versions[b.i],btn=el.querySelector('button.free-btn');
+    if(btn&&v&&v.lock)btn.onclick=()=>openLockDialog(v);else if(btn&&v&&v.type==='file')btn.onclick=()=>startFileDownload(data,v,btn)}
+  fitFree(main)};
+
 // 상세 페이지가 없는 프로그램(detail:false): 카드에서 바로 첫 번째 버튼 주소로 이동
 const baseRenderHome2=renderHome;
 renderHome=function(data){baseRenderHome2(data);if(!data)return;const cards=[...document.querySelectorAll('#programCards>.program-card')];

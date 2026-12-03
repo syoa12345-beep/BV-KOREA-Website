@@ -36,7 +36,9 @@ function render(){
   box.querySelector('#vClose').onclick=close;
   box.querySelector('#vSave').onclick=async()=>{try{status('저장 중…');await commit('Edit from visual editor');status('저장했습니다. 홈페이지 반영까지 몇 분 걸릴 수 있습니다.');renderList()}catch(e){status('저장 실패: '+e.message,true)}};
 }
-const page=()=>{const p=data.page||(data.page={});p.texts=p.texts||{};p.blocks=p.blocks||[];p.style=p.style||{};return p};
+const blankProgram=()=>view&&data.programs[view]&&data.programs[view].blank?data.programs[view]:null;
+const page=()=>{const bp=blankProgram();if(bp){bp.free=bp.free||[];bp.style=bp.style||{};return {blocks:bp.free,style:bp.style,texts:{}}}
+  const p=(view&&data.programs[view])||data.page||(data.page={});p.texts=p.texts||{};p.blocks=p.blocks||[];p.style=p.style||{};return p};
 function decorate(){
   applyPage(box,data,previews);
   for(const [key,sel] of Object.entries(PAGE_TEXTS)){const el=box.querySelector(sel);if(!el)continue;el.dataset.edit=key;el.onclick=()=>{const holder={[key]:el.textContent};editText(el,holder,key,v=>{page().texts[key]=v;changed()})}}
@@ -139,6 +141,7 @@ function detailText(p){modal(`<h2>${esc(p.name)} 상세 설명</h2><div class="f
 function detailPhotos(p){const list=p.gallery||[];const dlg=modal(`<h2>${esc(p.name)} 상세 페이지 사진</h2><div style="display:grid;gap:8px">${list.map((src,i)=>`<label class="check"><input type="checkbox" name="del${i}"> <img src="${esc(previews[src]||safeImg(src))}" alt="" style="height:56px;border-radius:8px"> 삭제</label>`).join('')}</div><div class="field"><label>사진 추가 (여러 장 선택 가능)</label><input type="file" name="files" multiple accept="image/png,image/jpeg,image/webp,image/gif"></div>`,async el=>{const kept=list.filter((x,i)=>!el['del'+i].checked);for(const [n,f] of [...el.files.files].entries())kept.push(await putImage(f,`detail-${n}`));p.gallery=kept})}
 // 상세 페이지 편집 화면 (실제 상세 페이지와 같은 순서)
 function renderDetailEditor(id){
+  if(data.programs[id].blank)return renderBlankEditor(id);
   const p=data.programs[id],top=box.scrollTop,img=previews[p.image]||safeImg(p.image),vid=ytId(p.youtube);
   const b=(act,text)=>`<button type="button" class="pill pill-btn" data-d="${act}">${text}</button>`;
   box.innerHTML=`<header class="wrap topbar"><span class="brand">BV <span>KOREA</span></span><nav class="nav">${b('home','← 홈 화면으로')}</nav></header><div data-page-root><main class="wrap">
@@ -146,7 +149,15 @@ function renderDetailEditor(id){
 <section style="max-width:920px;margin:0 auto 36px;text-align:center;display:grid;gap:14px">${vid?blockHtml({type:'youtube',url:p.youtube}):''}<div>${b('video',vid?'영상 바꾸기':'＋ 설명 영상 넣기')}</div>${(p.gallery||[]).map(src=>`<img src="${esc(previews[src]||safeImg(src))}" alt="" style="max-width:100%;margin:auto;border-radius:18px">`).join('')}<div>${b('photos','＋ 사진 올리기·삭제')}</div></section>
 <section class="panel" style="max-width:920px;margin:0 auto 24px;text-align:center"><h2>버전 및 다운로드</h2><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${p.versions.map((v,i)=>`<button type="button" class="pill pill-btn" data-btn="${i}">${v.lock?'🔒 ':''}${esc(v.label)} 고치기</button>`).join('')}<button type="button" class="pill pill-btn" data-btn="new">＋ 다운로드 버튼 추가</button></div></section>
 <section class="panel" style="max-width:920px;margin:0 auto 40px;text-align:center"><h2>주요 안내</h2>${(p.features||[]).map(x=>`<div style="margin:8px 0">✦ ${esc(x)}</div>`).join('')}${b('features','주요 안내 쓰기')}</section>
-</main></div><div class="v-bar"><button type="button" class="btn primary" id="vSave">저장</button><button type="button" class="btn" id="vPreview">👁 미리보기</button><button type="button" class="btn" id="vUndo" ${past.length?'':'disabled'}>↶ 되돌리기</button><button type="button" class="btn" data-d="home">← 홈 화면으로</button><span id="vStatus" role="status" class="status${bad?' danger':''}">${esc(message)}</span></div><input type="file" id="vFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>`;
+${(p.blocks||[]).map((k,i)=>`<section style="max-width:920px;margin:0 auto 36px;text-align:center"><div style="display:flex;gap:6px;justify-content:center;margin-bottom:8px">${[['edit','고치기'],['up','▲ 위로'],['down','▼ 아래로'],['del','삭제']].map(([a,t])=>`<button type="button" class="pill pill-btn" data-x="${a}" data-i="${i}">${t}</button>`).join('')}</div>${blockHtml(k,previews)}</section>`).join('')}
+</main></div><div class="v-bar"><button type="button" class="btn primary" id="vSave">저장</button><button type="button" class="btn" id="vPreview">👁 미리보기</button><button type="button" class="btn" id="vUndo" ${past.length?'':'disabled'}>↶ 되돌리기</button><button type="button" class="btn" id="vRedo" ${future.length?'':'disabled'}>↷ 다시 실행</button><button type="button" class="btn" data-add="text">＋ 글</button><button type="button" class="btn" data-add="image">＋ 사진</button><button type="button" class="btn" data-add="youtube">＋ 유튜브</button><button type="button" class="btn" id="vBg">바탕</button><button type="button" class="btn primary" id="vBlank">🎨 빈 바탕에서 직접 꾸미기</button><button type="button" class="btn" data-d="home">← 홈 화면으로</button><span id="vStatus" role="status" class="status${bad?' danger':''}">${esc(message)}</span></div><input type="file" id="vFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>`;
+  const st=p.style||{};box.style.color='';applyBackground(box,st,previews);box.querySelectorAll(':scope>.page-bg').forEach(x=>x.remove());wallPhoto(box,st,previews);
+  box.querySelector('#vRedo').onclick=redo;box.querySelector('#vBg').onclick=editBackground;box.querySelector('#vBlank').onclick=()=>startBlank(p);
+  box.querySelectorAll('[data-add]').forEach(x=>x.onclick=()=>editBlock(x.dataset.add));
+  box.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>{const i=Number(x.dataset.i),a=x.dataset.x,list=page().blocks;
+    if(a==='edit')return editBlock(list[i].type,i);
+    if(a==='del'){if(!confirm('이 칸을 삭제할까요?'))return;list.splice(i,1)}else{const j=i+(a==='up'?-1:1);if(j<0||j>=list.length)return;[list[i],list[j]]=[list[j],list[i]]}
+    changed()});
   box.scrollTop=top;
   const acts={home:()=>{view='';message='';render();box.scrollTop=0},icon:()=>pickImage(id),text:()=>detailText(p),video:()=>detailVideo(p),photos:()=>detailPhotos(p),
     name:()=>modal(`<h2>이름 바꾸기</h2><div class="field"><label>프로그램 이름</label><input name="v" value="${esc(p.name)}" required></div>`,async el=>{p.name=el.v.value.trim()||p.name}),
@@ -156,6 +167,72 @@ function renderDetailEditor(id){
   box.querySelector('#vUndo').onclick=undo;box.querySelector('#vPreview').onclick=()=>preview(id);
   box.querySelector('#vSave').onclick=async()=>{try{status('저장 중…');await commit(`Save detail page ${id}`);status('저장했습니다. 홈페이지 반영까지 몇 분 걸릴 수 있습니다.');renderList()}catch(e){status('저장 실패: '+e.message,true)}};
 }
+// ---- 빈 바탕 상세 페이지 ----
+const newId=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+// 지금 상세 페이지 내용을 움직일 수 있는 조각으로 만듭니다
+function pieces(p){const out=[];let y=20;const add=(b,x,w,h)=>{out.push({id:newId(),...b,pos:{x,y,w}});y+=h};
+  add({type:'text',text:p.name,align:'center',size:48},10,80,100);
+  const desc=p.longDescription||p.description;if(desc)add({type:'text',text:desc,align:'center',size:16},15,70,110);
+  if(ytId(p.youtube))add({type:'youtube',url:p.youtube},15,70,480);
+  for(const src of p.gallery||[])add({type:'image',src},15,70,480);
+  (p.versions||[]).forEach((v,i)=>add({type:'download',i,size:16},35,30,72));
+  if((p.features||[]).length)add({type:'text',text:p.features.map(x=>'✦ '+x).join('\n'),align:'center',size:15},15,70,40+p.features.length*30);
+  return out}
+function startBlank(p){
+  if(p.free){p.blank=true;selected='';return changed()}
+  modal(`<h2>빈 바탕에서 꾸미기</h2><p class="admin-note">끌어서 옮기고, 크기와 색을 마음대로 바꿀 수 있습니다. 언제든 기본 모양으로 돌아갈 수 있습니다.</p><div class="field"><label>어떻게 시작할까요?</label><select name="how"><option value="empty">아무것도 없는 빈 바탕</option><option value="copy">지금 내용을 옮겨 놓고 시작</option></select></div>`,async el=>{p.free=el.how.value==='copy'?pieces(p):[];p.blank=true;selected=''})}
+function addDownload(p){
+  if(!p.versions.length)return editButton(p,'new');
+  modal(`<h2>다운로드 버튼 놓기</h2><div class="field"><label>어느 버튼을 놓을까요?</label><select name="i">${p.versions.map((v,i)=>`<option value="${i}">${esc(v.label)}</option>`).join('')}</select></div>`,async el=>{const b={id:newId(),type:'download',i:Number(el.i.value),size:16,pos:{...spot(),w:30}};p.free.push(b);selected=b.id})}
+function renderBlankEditor(id){
+  const p=data.programs[id],top=box.scrollTop;p.free=p.free||[];const st=p.style||{};
+  p.free.forEach(b=>{if(!b.id)b.id=newId()});
+  box.innerHTML=`<header class="wrap topbar"><span class="brand">BV <span>KOREA</span></span><nav class="nav"><span>${esc(p.name)} · 빈 바탕 꾸미기</span></nav></header><main class="wrap" style="min-height:70vh">${p.free.length?'':'<p data-hint style="text-align:center;padding-top:120px;color:var(--muted)">아래의 ＋ 버튼으로 글, 사진, 영상, 다운로드 버튼을 올려 놓으세요.</p>'}</main><div class="v-bar"><button type="button" class="btn primary" id="vSave">저장</button><button type="button" class="btn" id="vPreview">👁 미리보기</button><button type="button" class="btn" id="vUndo" ${past.length?'':'disabled'}>↶ 되돌리기</button><button type="button" class="btn" id="vRedo" ${future.length?'':'disabled'}>↷ 다시 실행</button><button type="button" class="btn" data-add="text">＋ 글</button><button type="button" class="btn" data-add="image">＋ 사진</button><button type="button" class="btn" data-add="youtube">＋ 유튜브</button><button type="button" class="btn" id="vDown">＋ 다운로드 버튼</button><button type="button" class="btn" id="vBtns">버튼 주소 관리</button><button type="button" class="btn" id="vBg">바탕</button><button type="button" class="btn" id="vPlain">기본 모양으로</button><button type="button" class="btn" id="vHome">← 홈 화면으로</button><span id="vStatus" role="status" class="status${bad?' danger':''}">${esc(message)}</span></div>`;
+  box.style.color='';applyBackground(box,st,previews);wallPhoto(box,st,previews);
+  const main=box.querySelector('main');let next=20;
+  for(const b of p.free){if(!b.pos)b.pos={x:15,y:next,w:70};next=Math.max(next,b.pos.y+120);const el=freeEl(p,b,previews);if(!el)continue;main.appendChild(el);el.dataset.item=b.id;blankDrag(el,b,main)}
+  fitFree(main);box.scrollTop=top;
+  const on=(sel,fn)=>box.querySelector(sel).onclick=fn;
+  on('#vUndo',undo);on('#vRedo',redo);on('#vBg',editBackground);on('#vPreview',()=>preview(id));on('#vDown',()=>addDownload(p));on('#vBtns',()=>detailButtons(p));
+  on('#vPlain',()=>{p.blank=false;selected='';changed()});on('#vHome',()=>{view='';selected='';message='';render();box.scrollTop=0});
+  on('#vSave',async()=>{try{status('저장 중…');await commit(`Save detail page ${id}`);status('저장했습니다. 홈페이지 반영까지 몇 분 걸릴 수 있습니다.');renderList()}catch(e){status('저장 실패: '+e.message,true)}});
+  box.querySelectorAll('[data-add]').forEach(x=>x.onclick=()=>editBlock(x.dataset.add));
+  blankPanel(p);
+}
+function blankDrag(el,b,main){
+  el.style.cursor='move';el.style.touchAction='none';el.style.userSelect='none';if(!el.style.position)el.style.position='';
+  el.querySelectorAll('iframe,a,button,img').forEach(x=>{x.style.pointerEvents='none';x.draggable=false});
+  const grip=document.createElement('span');grip.dataset.grip='';grip.title='끌어서 크기 조절';grip.style.cssText='position:absolute;right:-9px;bottom:-9px;width:20px;height:20px;border-radius:5px;background:#7de3f4;border:2px solid #fff;cursor:nwse-resize';
+  const start=(e,resize)=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();
+    const m=main.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,from={...b.pos},r=v=>Math.round(v*10)/10,wide=innerWidth>=900;let next=null;
+    const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!wide||(!next&&Math.hypot(dx,dy)<4))return;const px=dx/m.width*100;
+      next=resize?{...from,w:r(Math.min(100-from.x,Math.max(10,from.w+px)))}:{...from,x:r(Math.min(90,Math.max(0,from.x+px))),y:Math.round(Math.max(0,from.y+dy))};floatAt(el,next);
+      const fix=snap(el,resize),fx=fix.dx/m.width*100;if(fix.dx||fix.dy){next=resize?{...next,w:r(Math.min(100-from.x,Math.max(10,next.w+fx)))}:{...next,x:r(Math.min(90,Math.max(0,next.x+fx))),y:Math.round(Math.max(0,next.y+fix.dy))};floatAt(el,next)}};
+    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);clearGuides();selected=b.id;if(next){b.pos=next;changed()}else render()};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)};
+  el.onpointerdown=e=>start(e,false);grip.onpointerdown=e=>start(e,true);
+  el.ondblclick=()=>{if(b.type!=='download')editBlock(b.type,blankProgram().free.indexOf(b))};
+  if(selected===b.id){el.style.outline='2px solid #7de3f4';if(innerWidth<900||!el.classList.contains('page-float'))el.style.position='relative';el.appendChild(grip)}
+}
+function blankPanel(p){
+  box.querySelector('.v-panel')?.remove();const b=p.free.find(x=>x.id===selected);if(!b)return;
+  const panel=document.createElement('div');panel.className='v-panel';
+  panel.style.cssText='position:fixed;right:14px;top:86px;z-index:60;width:230px;max-width:calc(100% - 28px);padding:14px;border:1px solid #7de3f4;border-radius:16px;background:#101622;color:#edf3fb;font-size:13px;display:grid;gap:7px;max-height:calc(100% - 200px);overflow:auto';
+  const words=b.type==='text'||b.type==='download',btn=(a,t)=>`<button type="button" class="pill pill-btn" data-a="${a}">${t}</button>`,row=(k,t,def)=>`<label style="display:flex;justify-content:space-between;align-items:center">${t}<input type="color" data-c="${k}" value="${okColor(b[k])||def}"></label>`;
+  panel.innerHTML=`<b>${{text:'글',image:'사진',youtube:'유튜브 영상',download:'다운로드 버튼'}[b.type]}</b>${words?row('color','글자 색','#edf3fb')+`<label>글자 크기 <input type="range" min="11" max="120" value="${Number(b.size)||16}" data-size style="width:100%"></label>`:''}${row('bg','배경 색','#101622')}${b.type==='download'?'':btn('edit','내용 고치기')}${btn('front','맨 앞으로')}${btn('back','맨 뒤로')}${btn('copy','복제')}${btn('del','삭제')}${btn('plain','색·크기 처음대로')}${btn('x','닫기')}`;
+  box.appendChild(panel);
+  panel.querySelectorAll('[data-c]').forEach(i=>i.onchange=()=>{b[i.dataset.c]=i.value;changed()});
+  const range=panel.querySelector('[data-size]');if(range)range.onchange=()=>{b.size=Number(range.value);changed()};
+  const acts={edit:()=>editBlock(b.type,p.free.indexOf(b)),front:()=>{b.z=Math.min(40,Math.max(0,...p.free.map(x=>x.z||0))+1);changed()},back:()=>{b.z=-1;changed()},
+    copy:()=>{const c={...b,id:newId(),pos:{...b.pos,x:Math.min(90,b.pos.x+3),y:b.pos.y+30}};p.free.push(c);selected=c.id;changed()},
+    del:()=>{p.free.splice(p.free.indexOf(b),1);selected='';changed()},plain:()=>{delete b.color;delete b.bg;delete b.z;if(b.size)b.size=16;changed()},x:()=>{selected='';render()}};
+  panel.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>acts[x.dataset.a]());
+}
+document.addEventListener('keydown',e=>{const p=blankProgram();if(box.hidden||!p||!selected||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
+  const b=(p.free||[]).find(x=>x.id===selected);if(!b)return;const step=e.shiftKey?10:1,move={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
+  if(move){e.preventDefault();b.pos={...b.pos,x:Math.min(90,Math.max(0,Math.round((b.pos.x+move[0]/11.6)*10)/10)),y:Math.max(0,b.pos.y+move[1])};changed()}
+  else if(e.key==='Delete'){e.preventDefault();p.free.splice(p.free.indexOf(b),1);selected='';changed()}});
+
 // 저장하기 전 미리보기: 실제 홈페이지 파일에 지금 내용을 넣어 보여줍니다
 function preview(id){
   window.__bvPreview=JSON.stringify({...data,intro:$('intro').value});
@@ -208,14 +285,15 @@ async function putImage(file,prefix){const f=await shrink(file);const ext={'imag
 function editBlock(type,index){
   const old=index===undefined?null:page().blocks[index],b=old?{...old}:{type,where:'bottom'};
   const fields=type==='text'?`<div class="field"><label>글</label><textarea name="text" style="min-height:160px">${esc(b.text||'')}</textarea></div><label class="check"><input type="checkbox" name="center" ${b.align==='center'?'checked':''}> 가운데 정렬</label>`:type==='image'?`<div class="field"><label>사진 ${b.src?'(바꿀 때만 선택)':''}</label><input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><div class="field"><label>넣는 방식</label><select name="mode"><option value="free" ${!old||b.mode==='free'?'selected':''}>원하는 곳에 놓기 (끌어서 이동·크기 조절)</option><option value="normal" ${old&&(b.mode||'normal')==='normal'?'selected':''}>글처럼 한 칸 차지</option><option value="background" ${b.mode==='background'?'selected':''}>화면 배경으로 깔기</option><option value="pip" ${b.mode==='pip'?'selected':''}>한쪽에 띄우기 (PIP)</option></select></div><div class="field"><label>PIP 위치</label><select name="corner">${[['rb','오른쪽 아래'],['lb','왼쪽 아래'],['rt','오른쪽 위'],['lt','왼쪽 위']].map(([v,t])=>`<option value="${v}" ${b.corner===v?'selected':''}>${t}</option>`).join('')}</select></div><div class="field"><label>PIP 크기 (10~60%)</label><input type="range" name="width" min="10" max="60" value="${Number(b.width)||25}"></div><div class="field"><label>배경 진하기 (연하게 ↔ 진하게)</label><input type="range" name="opacity" min="5" max="100" value="${Number(b.opacity)||35}"></div>`:`<div class="field"><label>유튜브 영상 주소</label><input name="url" value="${esc(b.url||'')}" placeholder="https://youtu.be/..."></div><label class="check"><input type="checkbox" name="autoplay" ${b.autoplay?'checked':''}> 들어오면 자동 재생 (소리 끔, 반복)</label>`;
-  modal(`<h2>${old?'고치기':'새 칸 넣기'}</h2>${fields}`,async el=>{
+  const dlg=modal(`<h2>${old?'고치기':'새 칸 넣기'}</h2>${fields}`,async el=>{
     if(type==='text'){b.text=el.text.value.trim();if(!b.text)throw Error('글을 입력하세요.');b.align=el.center.checked?'center':'left'}
     else if(type==='image'){const f=el.file.files[0];if(f)b.src=await putImage(f,'page');if(!b.src)throw Error('사진을 선택하세요.');
-      const mode=el.mode.value;if(mode!==(b.mode||'normal')){delete b.pos;if(old&&page().items)delete page().items['block:'+(b.id||'b'+index)]}
+      const mode=view?'normal':el.mode.value;if(mode!==(b.mode||'normal')){delete b.pos;if(old&&page().items)delete page().items['block:'+(b.id||'b'+index)]}
       b.mode=mode;b.corner=el.corner.value;
       if(mode==='free'&&!b.pos)b.pos={...spot(),w:30};b.width=Number(el.width.value);b.opacity=Number(el.opacity.value)}
     else{b.url=el.url.value.trim();if(!ytId(b.url))throw Error('영상 하나의 주소를 넣어 주세요. (채널 주소는 안 됩니다)');b.autoplay=el.autoplay.checked}
-    if(old)page().blocks[index]=b;else{b.where='bottom';b.id='b'+Date.now().toString(36);if(type!=='image'){b.mode='free';b.pos={...spot(),w:type==='text'?35:40}}page().blocks.push(b)}});
+    if(old)page().blocks[index]=b;else{b.where='bottom';b.id='b'+Date.now().toString(36);if(type!=='image'&&!view){b.mode='free';b.pos={...spot(),w:type==='text'?35:40}}page().blocks.push(b)}});
+  if(view)dlg.querySelectorAll('[name=mode],[name=corner],[name=width],[name=opacity]').forEach(x=>x.closest('.field').hidden=true);
 }
 function editStyle(){
   const st=page().style;
@@ -275,7 +353,7 @@ function editButton(p,index){
   document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();
   const f=dlg.querySelector('form'),msg=dlg.querySelector('.status');
   dlg.querySelector('[data-cancel]').onclick=()=>dlg.close();
-  const del=dlg.querySelector('[data-del]');if(del)del.onclick=()=>{if(!confirm('이 버튼을 삭제할까요?'))return;p.versions.splice(Number(index),1);dlg.close();changed()};
+  const del=dlg.querySelector('[data-del]');if(del)del.onclick=()=>{if(!confirm('이 버튼을 삭제할까요?'))return;p.versions.splice(Number(index),1);if(p.free){const n=Number(index);p.free=p.free.filter(b=>b.type!=='download'||b.i!==n);p.free.forEach(b=>{if(b.type==='download'&&b.i>n)b.i--})}dlg.close();changed()};
   f.onsubmit=async e=>{e.preventDefault();
     const url=f.elements.url.value.trim(),pw=f.elements.pw.value,unlock=f.elements.unlock&&f.elements.unlock.checked;
     if(url&&!isUrl(url))return msg.textContent='주소는 http:// 또는 https:// 로 시작해야 합니다.';
