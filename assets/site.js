@@ -67,10 +67,10 @@ function applyPage(root,data,previews={}){const page=data.page||{},texts=page.te
   target.style.background=okColor(style.background);target.style.color=okColor(style.text);
   const size=(sel,v,min,max)=>root.querySelectorAll(sel).forEach(el=>{const n=Number(v);el.style.fontSize=n>=min&&n<=max?(sel==='.hero h1'?`min(${n}px,11vw)`:`${n}px`):''});
   size('.hero h1',style.titleSize,24,120);size('.hero p, .page-block',style.textSize,11,28);
-  root.querySelectorAll('.page-block').forEach(x=>x.remove());
+  root.querySelectorAll('.page-block,.page-bg').forEach(x=>x.remove());
   const programs=root.querySelector('.cards')?.closest('section');if(!programs)return;
   const main=programs.parentNode,els={hero:main.querySelector('.hero'),programs};
-  (page.blocks||[]).forEach((b,i)=>{const el=document.createElement('section');el.className='page-block';el.dataset.block=i;el.style.margin='36px 0';el.innerHTML=blockHtml(b,previews);const n=Number(style.textSize);if(n>=11&&n<=28)el.style.fontSize=n+'px';els[b.id||'b'+i]=el;if(b.pos)floatAt(el,b.pos)});
+  (page.blocks||[]).forEach((b,i)=>{const el=document.createElement('section');el.className='page-block';el.dataset.block=i;el.style.margin='36px 0';el.innerHTML=blockHtml(b,previews);const n=Number(style.textSize);if(n>=11&&n<=28)el.style.fontSize=n+'px';els[b.id||'b'+i]=el;if(b.type==='image'&&(b.mode==='background'||b.mode==='pip'))imageMode(root,el,b,previews);else if(b.pos)floatAt(el,b.pos)});
   pageOrder(page).forEach(id=>{const el=els[id];if(el){el.dataset.sec=id;main.appendChild(el)}});
   applyItems(root,data);
 }
@@ -84,7 +84,7 @@ function pageItems(root,data){const out=[];const add=(k,el,name)=>{if(el)out.pus
   add('intro',root.querySelector('.hero p'),'소개 문구');
   const ids=sortedPrograms(data,false).map(x=>x[0]);
   root.querySelectorAll('.cards .program-card:not(.v-add)').forEach((el,i)=>{const id=el.dataset.id||ids[i];if(id)add('card:'+id,el,'프로그램 카드')});
-  root.querySelectorAll('.page-block').forEach(el=>{const i=Number(el.dataset.block),b=data.page.blocks[i];add('block:'+(b.id||'b'+i),el,{text:'글',image:'사진',youtube:'유튜브 영상'}[b.type]||'칸')});
+  root.querySelectorAll('.page-block:not(.page-isbg)').forEach(el=>{const i=Number(el.dataset.block),b=data.page.blocks[i];add('block:'+(b.id||'b'+i),el,{text:'글',image:'사진',youtube:'유튜브 영상'}[b.type]||'칸')});
   return out}
 function itemStyle(el,s={}){const num=(v,min,max)=>Math.min(max,Math.max(min,Number(v)||0));
   const moved=!!(s.x||s.y),sized=!!s.size&&s.size!==100;
@@ -95,6 +95,11 @@ function itemStyle(el,s={}){const num=(v,min,max)=>Math.min(max,Math.max(min,Num
   if(okColor(s.bg))el.style.background=s.bg}
 function applyItems(root,data){const items=data.page?.items||{};pageItems(root,data).forEach(({key,el})=>{if(items[key])itemStyle(el,items[key])})}
 document.head.insertAdjacentHTML('beforeend','<style>.pg-color,.pg-color *:not(button):not(input){color:var(--ic)!important}@media(min-width:900px){.pg-sized{scale:var(--ms)}.pg-moved{position:relative;z-index:3;translate:calc(min(1160px,100vw - 40px) * var(--mx)) var(--my)}}</style>');
+// 사진 넣는 방식: 화면 전체 배경 / 한쪽 모서리에 띄우기(PIP)
+function imageMode(root,el,b,previews){const num=(v,min,max,d)=>{const n=Number(v);return n?Math.min(max,Math.max(min,n)):d};const src=previews[b.src]||safeImg(b.src);el.style.margin='0';
+  if(b.mode==='background'){el.classList.add('page-isbg');el.innerHTML='';if(!src)return;const bg=document.createElement('div');bg.className='page-bg';bg.style.cssText=`position:fixed;inset:0;z-index:-1;pointer-events:none;background:center/cover no-repeat;opacity:${num(b.opacity,5,100,35)/100}`;bg.style.backgroundImage=`url("${src.replace(/["\\]/g,'')}")`;(root===document?document.body:root).prepend(bg);return}
+  el.classList.add('page-pip','pip-'+(['lt','rt','lb','rb'].includes(b.corner)?b.corner:'rb'));el.style.width=num(b.width,10,60,25)+'%'}
+document.head.insertAdjacentHTML('beforeend','<style>.page-block.page-pip,.page-block.page-pip.pg-moved{position:fixed;z-index:20;min-width:110px;max-width:60vw}.page-block.page-pip img{width:100%}.pip-lt{left:14px;top:90px}.pip-rt{right:14px;top:90px}.pip-lb{left:14px;bottom:14px}.pip-rb{right:14px;bottom:14px}#visualPanel .pip-lb,#visualPanel .pip-rb{bottom:90px}@media(max-width:899px){.page-block.page-pip{max-width:40vw}}</style>');
 // 화면 위에서 아래로 놓이는 순서: 'hero'(큰 제목), 'programs'(목록), 추가한 칸들
 function pageOrder(page){const blocks=page.blocks||[],ids=blocks.map((b,i)=>b.id||'b'+i);
   let order=(page.order||[]).filter(x=>x==='hero'||x==='programs'||ids.includes(x));

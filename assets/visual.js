@@ -38,7 +38,8 @@ const page=()=>{const p=data.page||(data.page={});p.texts=p.texts||{};p.blocks=p
 function decorate(){
   applyPage(box,data,previews);
   for(const [key,sel] of Object.entries(PAGE_TEXTS)){const el=box.querySelector(sel);if(!el)continue;el.dataset.edit=key;el.onclick=()=>{const holder={[key]:el.textContent};editText(el,holder,key,v=>{page().texts[key]=v;changed()})}}
-  box.querySelectorAll('.page-block').forEach(el=>{const i=Number(el.dataset.block),b=data.page.blocks[i];const tools=document.createElement('div');tools.style.cssText='display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px;font-size:12px';tools.innerHTML=`<button type="button" class="pill pill-btn" data-a="edit">고치기</button><button type="button" class="pill pill-btn" data-a="del">삭제</button>`;el.prepend(tools);
+  box.querySelectorAll('.page-block').forEach(el=>{const i=Number(el.dataset.block),b=data.page.blocks[i];
+    if(b.mode==='background')el.textContent='🖼 배경 사진';const tools=document.createElement('div');tools.style.cssText='display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px;font-size:12px';tools.innerHTML=`<button type="button" class="pill pill-btn" data-a="edit">고치기</button><button type="button" class="pill pill-btn" data-a="del">삭제</button>`;el.prepend(tools);
     tools.querySelector('[data-a=edit]').onclick=()=>editBlock(b.type,i);
     tools.querySelector('[data-a=del]').onclick=()=>{if(confirm('이 칸을 삭제할까요?')){page().blocks.splice(i,1);changed()}}});
   canvasTools();
@@ -75,7 +76,23 @@ function canvasTools(){
     };
     el.ondblclick=e=>{if(e.target.closest('button,input,textarea'))return;const first=textEditor(key,el)[0];if(first)first[1]()};
   });
+  box.querySelectorAll('.page-block').forEach(el=>{const b=data.page.blocks[Number(el.dataset.block)];if(b.mode==='free'&&b.pos)freePhoto(el,b)});
   showPanel();
+}
+// 자유 배치 사진: 끌면 이동, 오른쪽 아래 네모를 끌면 크기 조절
+function freePhoto(el,b){
+  const key='block:'+(b.id||'b'+el.dataset.block),bar=el.firstElementChild;
+  bar.style.cssText='position:absolute;left:0;bottom:100%;display:flex;gap:6px;white-space:nowrap';
+  const grip=document.createElement('span');grip.dataset.resize='';grip.title='끌어서 크기 조절';grip.style.cssText='position:absolute;right:-9px;bottom:-9px;width:20px;height:20px;border-radius:5px;background:#7de3f4;border:2px solid #fff;cursor:nwse-resize;touch-action:none';el.appendChild(grip);
+  const start=(e,resize)=>{if(e.button!==0||e.target.closest('button'))return;e.preventDefault();e.stopPropagation();
+    if(innerWidth<900)return status('사진 위치와 크기는 PC처럼 넓은 화면에서 바꿀 수 있습니다.',true);
+    const m=el.parentNode.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,from={...b.pos};let next=null;
+    const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!next&&Math.hypot(dx,dy)<4)return;const px=dx/m.width*100,r=v=>Math.round(v*10)/10;
+      next=resize?{...from,w:r(Math.min(100-from.x,Math.max(10,from.w+px)))}:{...from,x:r(Math.min(90,Math.max(0,from.x+px))),y:Math.round(Math.max(0,from.y+dy))};floatAt(el,next)};
+    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);selected=key;if(next){b.pos=next;changed()}else showPanel()};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)};
+  const img=el.querySelector('img');if(img){img.style.width='100%'}
+  el.onpointerdown=e=>start(e,false);grip.onpointerdown=e=>start(e,true);
 }
 function showPanel(){
   box.querySelector('.v-panel')?.remove();
@@ -94,13 +111,26 @@ function showPanel(){
   panel.querySelector('[data-x]').onclick=()=>{selected='';showPanel()};
 }
 function modal(html,onOk){const dlg=document.createElement('dialog');dlg.className='pw-dialog';dlg.innerHTML=`<form class="pw-form">${html}<div class="status danger" role="alert"></div><div class="admin-actions"><button class="btn primary" type="submit">확인</button><button class="btn" type="button" data-cancel>취소</button></div></form>`;document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();const f=dlg.querySelector('form'),msg=dlg.querySelector('.status');dlg.querySelector('[data-cancel]').onclick=()=>dlg.close();f.onsubmit=async e=>{e.preventDefault();const ok=f.querySelector('[type=submit]');ok.disabled=true;try{await onOk(f.elements);dlg.close();changed()}catch(err){msg.textContent=err.message;ok.disabled=false}};dlg.showModal();return dlg}
-async function putImage(f,prefix){const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'}[f.type];if(!ext||f.size>2*1024*1024)throw Error('PNG, JPG, WEBP, GIF 그림을 2MB 이하로 올려 주세요.');const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});const path=`assets/programs/${prefix}-${Date.now()}.${ext}`;await api(`/repos/${owner}/${repo}/contents/${path}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`Upload image ${path}`,content:url.split(',')[1]})});previews[path]=url;return path}
+// 큰 사진은 자동으로 줄여서 올립니다 (투명 배경 유지)
+async function shrink(f){
+  if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type))throw Error('PNG, JPG, WEBP, GIF 그림만 올릴 수 있습니다.');
+  if(f.size<=2*1024*1024)return f;
+  if(f.type==='image/gif')throw Error('움직이는 GIF는 2MB 이하만 올릴 수 있습니다.');
+  const bmp=await createImageBitmap(f);
+  for(const side of [1920,1600,1280,960]){const k=Math.min(1,side/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const out=await new Promise(ok=>c.toBlob(ok,'image/webp',0.88));if(out&&out.size<=2*1024*1024)return out}
+  throw Error('사진을 충분히 줄이지 못했습니다. 더 작은 사진을 골라 주세요.');
+}
+async function putImage(file,prefix){const f=await shrink(file);const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'}[f.type];const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});const path=`assets/programs/${prefix}-${Date.now()}.${ext}`;await api(`/repos/${owner}/${repo}/contents/${path}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`Upload image ${path}`,content:url.split(',')[1]})});previews[path]=url;return path}
 function editBlock(type,index){
   const old=index===undefined?null:page().blocks[index],b=old?{...old}:{type,where:'bottom'};
-  const fields=type==='text'?`<div class="field"><label>글</label><textarea name="text" style="min-height:160px">${esc(b.text||'')}</textarea></div><label class="check"><input type="checkbox" name="center" ${b.align==='center'?'checked':''}> 가운데 정렬</label>`:type==='image'?`<div class="field"><label>사진 (2MB 이하)</label><input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>`:`<div class="field"><label>유튜브 영상 주소</label><input name="url" value="${esc(b.url||'')}" placeholder="https://youtu.be/..."></div>`;
+  const fields=type==='text'?`<div class="field"><label>글</label><textarea name="text" style="min-height:160px">${esc(b.text||'')}</textarea></div><label class="check"><input type="checkbox" name="center" ${b.align==='center'?'checked':''}> 가운데 정렬</label>`:type==='image'?`<div class="field"><label>사진 ${b.src?'(바꿀 때만 선택)':''}</label><input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><div class="field"><label>넣는 방식</label><select name="mode"><option value="free" ${!old||b.mode==='free'?'selected':''}>원하는 곳에 놓기 (끌어서 이동·크기 조절)</option><option value="normal" ${old&&(b.mode||'normal')==='normal'?'selected':''}>글처럼 한 칸 차지</option><option value="background" ${b.mode==='background'?'selected':''}>화면 배경으로 깔기</option><option value="pip" ${b.mode==='pip'?'selected':''}>한쪽에 띄우기 (PIP)</option></select></div><div class="field"><label>PIP 위치</label><select name="corner">${[['rb','오른쪽 아래'],['lb','왼쪽 아래'],['rt','오른쪽 위'],['lt','왼쪽 위']].map(([v,t])=>`<option value="${v}" ${b.corner===v?'selected':''}>${t}</option>`).join('')}</select></div><div class="field"><label>PIP 크기 (10~60%)</label><input type="range" name="width" min="10" max="60" value="${Number(b.width)||25}"></div><div class="field"><label>배경 진하기 (연하게 ↔ 진하게)</label><input type="range" name="opacity" min="5" max="100" value="${Number(b.opacity)||35}"></div>`:`<div class="field"><label>유튜브 영상 주소</label><input name="url" value="${esc(b.url||'')}" placeholder="https://youtu.be/..."></div>`;
   modal(`<h2>${old?'고치기':'새 칸 넣기'}</h2>${fields}${old?'':'<div class="field"><label>넣을 위치</label><select name="where"><option value="bottom">프로그램 아래</option><option value="top">프로그램 위</option></select></div>'}`,async el=>{
     if(type==='text'){b.text=el.text.value.trim();if(!b.text)throw Error('글을 입력하세요.');b.align=el.center.checked?'center':'left'}
-    else if(type==='image'){const f=el.file.files[0];if(f)b.src=await putImage(f,'page');if(!b.src)throw Error('사진을 선택하세요.')}
+    else if(type==='image'){const f=el.file.files[0];if(f)b.src=await putImage(f,'page');if(!b.src)throw Error('사진을 선택하세요.');
+      const mode=el.mode.value;if(mode!==(b.mode||'normal')){delete b.pos;if(old&&page().items)delete page().items['block:'+(b.id||'b'+index)]}
+      b.mode=mode;b.corner=el.corner.value;
+      if(mode==='free'&&!b.pos){const m=box.querySelector('main').getBoundingClientRect();b.pos={x:35,y:Math.max(0,Math.round(innerHeight*0.3-m.top)),w:30}}b.width=Number(el.width.value);b.opacity=Number(el.opacity.value)}
     else{b.url=el.url.value.trim();if(!ytId(b.url))throw Error('영상 하나의 주소를 넣어 주세요. (채널 주소는 안 됩니다)')}
     if(old)page().blocks[index]=b;else{b.where=el.where.value;b.id='b'+Date.now().toString(36);page().blocks.push(b)}});
 }
@@ -124,15 +154,8 @@ function editText(el,p,key,onSave){
 }
 function pickImage(id){
   const file=box.querySelector('#vFile');
-  file.onchange=async()=>{const f=file.files[0];if(!f)return;
-    const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'}[f.type];
-    if(!ext||f.size>2*1024*1024)return status('PNG, JPG, WEBP, GIF 그림을 2MB 이하로 올려 주세요.',true);
-    status('아이콘 올리는 중…');
-    try{const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
-      const path=`assets/programs/${id}-${Date.now()}.${ext}`;
-      await api(`/repos/${owner}/${repo}/contents/${path}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`Upload image for ${id}`,content:url.split(',')[1]})});
-      previews[path]=url;data.programs[id].image=path;changed();status('아이콘을 바꿨습니다. 저장을 눌러 주세요.');
-    }catch(e){status('아이콘 올리기 실패: '+e.message,true)}};
+  file.onchange=async()=>{const f=file.files[0];if(!f)return;status('아이콘 올리는 중…');
+    try{data.programs[id].image=await putImage(f,id);changed();status('아이콘을 바꿨습니다. 저장을 눌러 주세요.')}catch(e){status('아이콘 올리기 실패: '+e.message,true)}};
   file.click();
 }
 function editButton(p,index){
