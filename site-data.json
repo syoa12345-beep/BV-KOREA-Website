@@ -127,6 +127,42 @@
         }
       ],
       "order": 2
+    },
+    "bv-converter": {
+      "name": "BV_KOREA TOTAL CONVERTER",
+      "eyebrow": "MEDIA CONVERTER",
+      "symbol": "CV",
+      "image": "assets/programs/bv-converter.png",
+      "order": 5,
+      "visible": true,
+      "version": "",
+      "platforms": "Windows · 웹브라우저",
+      "description": "음원·영상 변환, 쇼츠 만들기, 클라이맥스 자르기",
+      "longDescription": "",
+      "versions": [
+        {
+          "type": "link",
+          "label": "바로 하기",
+          "url": "https://syoa12345-beep.github.io/BV-KOREA-Converter/app.html",
+          "note": "",
+          "action": "open"
+        },
+        {
+          "type": "link",
+          "label": "Windows 다운로드",
+          "url": "https://github.com/syoa12345-beep/BV-KOREA-Converter/releases/latest/download/BV_KOREA_TOTAL_CONVERTER.exe",
+          "note": ""
+        }
+      ],
+      "repository": "",
+      "youtube": "",
+      "features": [
+        "모든 음원·영상 → MP3/WAV/MP4",
+        "음원+이미지 영상",
+        "쇼츠(9:16)",
+        "클라이맥스 자동 자르기",
+        "전체 이름 바꾸기"
+      ]
     }
   },
   "page": {
