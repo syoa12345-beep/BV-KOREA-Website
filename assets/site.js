@@ -113,3 +113,9 @@ function pageOrder(page){const blocks=page.blocks||[],ids=blocks.map((b,i)=>b.id
   return order}
 const baseRenderHome=renderHome;
 renderHome=function(data){baseRenderHome(data);if(data)applyPage(document,data)};
+
+// 상세 페이지: 설명 영상(유튜브)을 페이지 안에서 바로 재생
+const baseRenderDetail=renderDetail;
+renderDetail=function(data,id){baseRenderDetail(data,id);const p=data?.programs?.[id],grid=document.querySelector('.detail-grid');document.querySelector('[data-video]')?.remove();
+  const vid=p&&p.visible!==false?ytId(p.youtube):'';if(!vid||!grid)return;
+  const box=document.createElement('section');box.dataset.video='';box.className='wrap';box.style.cssText='margin:0 auto 36px;width:100%';box.innerHTML=blockHtml({type:'youtube',url:p.youtube});grid.before(box)};

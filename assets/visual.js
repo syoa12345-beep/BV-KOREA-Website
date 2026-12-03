@@ -50,7 +50,7 @@ function decorate(){
 let selected='';
 const itemOf=key=>{const it=page().items||(page().items={});return it[key]||(it[key]={})};
 function textEditor(key,el){
-  if(key.startsWith('card:')){const p=data.programs[key.slice(5)];return [['이름 고치기',()=>editText(el.querySelector('h3'),p,'name')],['소개 고치기',()=>editText(el.querySelector('p'),p,'description')],['아이콘 바꾸기',()=>pickImage(key.slice(5))]]}
+  if(key.startsWith('card:')){const p=data.programs[key.slice(5)];return [['이름 고치기',()=>editText(el.querySelector('h3'),p,'name')],['소개 고치기',()=>editText(el.querySelector('p'),p,'description')],['아이콘 바꾸기',()=>pickImage(key.slice(5))],['설명 영상 넣기 (상세 페이지)',()=>detailVideo(p)]]}
   if(key.startsWith('block:')){const i=Number(el.dataset.block);return [['내용 고치기',()=>editBlock(page().blocks[i].type,i)]]}
   if(key==='intro')return [['글 고치기',()=>editText(el,data,'intro')]];
   return [['글 고치기',()=>editText(el,{[key]:el.textContent},key,v=>{page().texts[key]=v;changed()})]];
@@ -130,6 +130,7 @@ document.addEventListener('keydown',e=>{
   if(move){e.preventDefault();if(isFree(selected)){const b=page().blocks[blockIndex(selected)];b.pos={...b.pos,x:Math.min(90,Math.max(0,Math.round((b.pos.x+move[0]/11.6)*10)/10)),y:Math.max(0,b.pos.y+move[1])}}else{const it=itemOf(selected);it.x=(it.x||0)+move[0];it.y=(it.y||0)+move[1]}changed()}
   else if(e.key==='Delete'&&selected.startsWith('block:')){e.preventDefault();removeBlock(selected)}
 });
+function detailVideo(p){modal(`<h2>${esc(p.name)} 설명 영상</h2><div class="field"><label>유튜브 영상 주소 (비우면 영상 없음)</label><input name="url" value="${esc(p.youtube||'')}" placeholder="https://youtu.be/..."></div>`,async el=>{const u=el.url.value.trim();if(u&&!ytId(u))throw Error('영상 하나의 주소를 넣어 주세요. (채널 주소는 안 됩니다)');p.youtube=u})}
 function showPanel(){
   box.querySelector('.v-panel')?.remove();box.querySelectorAll('.v-grip').forEach(x=>x.remove());
   box.querySelectorAll('[data-item]').forEach(x=>x.style.outline='');
