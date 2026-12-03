@@ -221,3 +221,11 @@ const baseRenderHomeMusic=renderHome;
 renderHome=function(data){baseRenderHomeMusic(data);if(data)musicPlayer(data.page?.music)};
 const baseRenderDetailMusic=renderDetail;
 renderDetail=function(data,id){baseRenderDetailMusic(data,id);const p=data?.programs?.[id];musicPlayer(p&&p.visible!==false?(p.music||(data.page?.music?.all?data.page.music:null)):null)};
+
+// 상세 페이지: 눈에 띄는 안내 띠 (프로그램의 notice 값)
+const baseRenderDetailNotice=renderDetail;
+renderDetail=function(data,id){baseRenderDetailNotice(data,id);document.querySelector('[data-notice]')?.remove();
+  const p=data?.programs?.[id],title=document.querySelector('[data-name]');if(!p||p.visible===false||!p.notice||!title)return;
+  const n=document.createElement('div');n.dataset.notice='';n.textContent=p.notice;
+  n.style.cssText='display:table;margin:14px auto;padding:12px 26px;border-radius:99px;background:#ffd23f;color:#1a1200;font-size:clamp(18px,5vw,24px);font-weight:900;line-height:1.4;text-align:center;white-space:pre-line';
+  title.after(n)};
