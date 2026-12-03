@@ -376,18 +376,28 @@ function pickImage(id){
     try{data.programs[id].image=await putImage(f,id);changed();status('아이콘을 바꿨습니다. 저장을 눌러 주세요.')}catch(e){status('아이콘 올리기 실패: '+e.message,true)}};
   file.click();
 }
+// 파일(APK 등)을 홈페이지 저장소에 올리고 받는 주소를 돌려줍니다
+async function putFile(f){if(f.size>50*1024*1024)throw Error(`이 파일은 ${Math.ceil(f.size/1048576)}MB입니다. 50MB 이하만 올릴 수 있습니다.`);if(!f.size)throw Error('빈 파일입니다.');
+  const dot=f.name.lastIndexOf('.'),clean=t=>t.replace(/[^A-Za-z0-9_-]+/g,'_').replace(/^_+|_+$/g,''),ext=dot>0?clean(f.name.slice(dot+1)).toLowerCase():'',name=(clean(dot>0?f.name.slice(0,dot):f.name)||'download')+(ext?'.'+ext:'');
+  const content=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});const path=`assets/files/${Date.now()}/${name}`;
+  await api(`/repos/${owner}/${repo}/contents/${path}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`Upload file ${path}`,content})});return new URL(path,location.href).href}
 function editButton(p,index){
   const isNew=index==='new';
   const v=isNew?{type:'link',label:'다운로드',url:'',note:''}:p.versions[Number(index)];
   if(v.type==='file')return alert('직접 업로드한 파일 항목은 아래 프로그램 관리의 "수정"에서 바꿔 주세요.');
   const dlg=document.createElement('dialog');dlg.className='pw-dialog';
-  dlg.innerHTML=`<form class="pw-form"><h2>${isNew?'버튼 추가':'버튼 고치기'}</h2><div class="field"><label>버튼 이름</label><input name="label" value="${esc(v.label)}" required></div><div class="field"><label>버튼 종류</label><select name="action"><option value="download">파일 다운로드</option><option value="open" ${v.action==='open'?'selected':''}>페이지 연결 (사이트 열기)</option></select></div><div class="field"><label>주소</label><input name="url" value="${esc(v.url||'')}" placeholder="${v.lock?'잠긴 주소 (바꿀 때만 입력)':'https://...'}"></div><div class="field"><label>비밀번호 (걸 때만 입력, 8자 이상)</label><input name="pw" type="password" autocomplete="new-password"></div>${v.lock?'<label class="check"><input type="checkbox" name="unlock"> 잠금 지우기 (주소를 다시 입력해야 함)</label>':''}<div class="status danger" role="alert"></div><div class="admin-actions"><button class="btn primary" type="submit">확인</button><button class="btn" type="button" data-cancel>취소</button>${isNew?'':'<button class="btn warn" type="button" data-del>버튼 삭제</button>'}</div></form>`;
+  dlg.innerHTML=`<form class="pw-form"><h2>${isNew?'버튼 추가':'버튼 고치기'}</h2><div class="field"><label>버튼 이름</label><input name="label" value="${esc(v.label)}" required></div><div class="field"><label>버튼 종류</label><select name="action"><option value="download">파일 다운로드</option><option value="open" ${v.action==='open'?'selected':''}>페이지 연결 (사이트 열기)</option></select></div><div class="field"><label>📁 파일 직접 올리기 (APK 등 · 50MB 이하 · 고르면 주소는 비워 두세요)</label><input type="file" name="upload"></div><div class="field"><label>주소</label><input name="url" value="${esc(v.url||'')}" placeholder="${v.lock?'잠긴 주소 (바꿀 때만 입력)':'https://...'}"></div><div class="field"><label>비밀번호 (걸 때만 입력, 8자 이상)</label><input name="pw" type="password" autocomplete="new-password"></div>${v.lock?'<label class="check"><input type="checkbox" name="unlock"> 잠금 지우기 (주소를 다시 입력해야 함)</label>':''}<div class="status danger" role="alert"></div><div class="admin-actions"><button class="btn primary" type="submit">확인</button><button class="btn" type="button" data-cancel>취소</button>${isNew?'':'<button class="btn warn" type="button" data-del>버튼 삭제</button>'}</div></form>`;
   document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();
   const f=dlg.querySelector('form'),msg=dlg.querySelector('.status');
   dlg.querySelector('[data-cancel]').onclick=()=>dlg.close();
   const del=dlg.querySelector('[data-del]');if(del)del.onclick=()=>{if(!confirm('이 버튼을 삭제할까요?'))return;p.versions.splice(Number(index),1);if(p.free){const n=Number(index);p.free=p.free.filter(b=>b.type!=='download'||b.i!==n);p.free.forEach(b=>{if(b.type==='download'&&b.i>n)b.i--})}dlg.close();changed()};
   f.onsubmit=async e=>{e.preventDefault();
-    const url=f.elements.url.value.trim(),pw=f.elements.pw.value,unlock=f.elements.unlock&&f.elements.unlock.checked;
+    const file=f.elements.upload.files[0],pw=f.elements.pw.value,unlock=f.elements.unlock&&f.elements.unlock.checked;let url=f.elements.url.value.trim();
+    msg.textContent='';
+    if(file){if(pw)return msg.textContent='직접 올린 파일은 누구나 받을 수 있어 비밀번호를 걸 수 없습니다. 비밀번호 칸을 비워 주세요.';
+      const ok=f.querySelector('[type=submit]');ok.disabled=true;ok.textContent='올리는 중…';msg.textContent='파일을 올리는 중입니다. 큰 파일은 1~2분 걸릴 수 있습니다.';
+      try{url=await putFile(file)}catch(err){ok.disabled=false;ok.textContent='확인';return msg.textContent=err.message}
+      f.elements.action.value='download';delete v.lock}
     if(url&&!isUrl(url))return msg.textContent='주소는 http:// 또는 https:// 로 시작해야 합니다.';
     if(pw&&pw.length<8)return msg.textContent='비밀번호는 8자 이상으로 입력하세요.';
     if(pw&&!url)return msg.textContent='비밀번호를 걸려면 주소도 입력하세요.';
@@ -395,8 +405,9 @@ function editButton(p,index){
     const next={...v,label:f.elements.label.value.trim()||'다운로드'};
     if(f.elements.action.value==='open')next.action='open';else delete next.action;
     if(pw){next.lock=await lockUrl(url,pw);next.url=''}else if(unlock){delete next.lock;next.url=url}else if(!v.lock)next.url=url;
+    if(file&&/준비 중/.test(next.note||''))next.note='';
     if(isNew)p.versions.push(next);else p.versions[Number(index)]=next;
-    dlg.close();changed()};
+    dlg.close();changed();if(file)status('파일을 올렸습니다. 아래 「저장」을 눌러야 버튼에 연결됩니다. 받기는 몇 분 뒤부터 됩니다.')};
   dlg.showModal();
 }
 function addProgram(){
