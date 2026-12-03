@@ -51,7 +51,7 @@
       "name": "BV_Studio",
       "eyebrow": "CREATIVE STUDIO",
       "symbol": "ST",
-      "image": "",
+      "image": "assets/programs/bv-studio.png",
       "order": 3,
       "visible": true,
       "legacyPage": "bv-studio.html",
