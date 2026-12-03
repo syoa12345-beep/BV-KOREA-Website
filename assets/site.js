@@ -238,8 +238,7 @@ renderDetail=function(data,id){baseRenderDetailHighlight(data,id);document.query
   h.style.cssText='display:table;margin:0 auto 14px;padding:12px 26px;border-radius:99px;background:linear-gradient(90deg,#7de3f4,#779cff);color:#07101c;font-size:clamp(17px,4.6vw,22px);font-weight:900;line-height:1.4;text-align:center;white-space:pre-line';
   (document.querySelector('[data-notice]')||title).after(h)};
 
-/* 상세 페이지: 첫 페이지로 돌아가는 버튼, 안내 문구 단어 단위 줄바꿈 */
-if(document.querySelector('.footer a[href="index.html"]')){const top=document.querySelector('.topbar');if(top)top.insertAdjacentHTML('afterend','<div class="wrap" style="margin-top:12px"><a href="index.html" style="display:inline-block;padding:8px 16px;border-radius:999px;background:#2563eb;color:#fff;font-size:14px;font-weight:800;text-decoration:none">← BV KOREA 첫 페이지</a></div>')}
+/* 상세 페이지: 안내 문구 단어 단위 줄바꿈 */
 document.head.insertAdjacentHTML('beforeend','<style>[data-notice],[data-highlight]{word-break:keep-all}</style>');
 
 /* 상세 페이지: 넓은 화면에서는 옆으로 펼치기 */
