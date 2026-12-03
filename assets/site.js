@@ -53,3 +53,24 @@ function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','
 
 // 상단 유튜브 채널 바로가기 (기존 HTML을 수정하지 않고 화면에 추가)
 (()=>{const bar=document.querySelector('header nav')||document.querySelector('header')||document.querySelector('nav');if(!bar||bar.querySelector('[data-channel]'))return;const a=document.createElement('a');a.href='https://www.youtube.com/@BV_korea';a.target='_blank';a.rel='noopener';a.dataset.channel='';a.title='BV_korea 유튜브 채널';a.setAttribute('aria-label','BV_korea 유튜브 채널');a.style.cssText='display:inline-flex;align-items:center';a.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1H10v-5.5h4v5.5h3.5a1 1 0 0 0 1-1V10"/></svg>';bar.appendChild(a)})();
+
+/* ---------- 첫 화면 꾸미기: 문구, 추가 칸(글·사진·유튜브), 색·글자 크기 ---------- */
+const PAGE_TEXTS={heroKicker:'.hero .kicker',heroTitle:'.hero h1 [data-t1]',heroAccent:'.hero h1 [data-t2]',secKicker:'.section-head .kicker',secTitle:'.section-head h2',secNote:'.section-head p',footLeft:'.footer span:first-child',footRight:'.footer span:last-child'};
+const okColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'';
+function ytId(u){const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);return m?m[1]:''}
+function blockHtml(b,previews={}){if(b.type==='text')return `<div style="white-space:pre-wrap;line-height:1.9;text-align:${b.align==='center'?'center':'left'}">${escapeHtml(b.text||'')}</div>`;if(b.type==='image'){const src=previews[b.src]||safeImg(b.src);return src?`<img src="${escapeHtml(src)}" alt="" style="display:block;max-width:100%;margin:auto;border-radius:18px">`:''}if(b.type==='youtube'){const id=ytId(b.url);return id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="YouTube" allowfullscreen style="display:block;width:100%;max-width:800px;aspect-ratio:16/9;border:0;border-radius:18px;margin:auto"></iframe>`:''}return ''}
+function applyPage(root,data,previews={}){const page=data.page||{},texts=page.texts||{},style=page.style||{};
+  const h1=root.querySelector('.hero h1');if(h1&&!h1.querySelector('[data-t1]')){const accent=h1.querySelector('span');const t1=document.createElement('span');t1.dataset.t1='';t1.textContent=[...h1.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();if(accent)accent.dataset.t2='';h1.textContent='';h1.append(t1,document.createElement('br'));if(accent)h1.append(accent)}
+  for(const [k,sel] of Object.entries(PAGE_TEXTS)){const el=root.querySelector(sel);if(el&&typeof texts[k]==='string')el.textContent=texts[k]}
+  const target=root===document?document.body:root,vars=root===document?document.documentElement:root;
+  if(okColor(style.accent))vars.style.setProperty('--cyan',style.accent);else vars.style.removeProperty('--cyan');
+  target.style.background=okColor(style.background);target.style.color=okColor(style.text);
+  const size=(sel,v,min,max)=>root.querySelectorAll(sel).forEach(el=>{const n=Number(v);el.style.fontSize=n>=min&&n<=max?(sel==='.hero h1'?`min(${n}px,11vw)`:`${n}px`):''});
+  size('.hero h1',style.titleSize,24,120);size('.hero p, .page-block',style.textSize,11,28);
+  root.querySelectorAll('.page-block').forEach(x=>x.remove());
+  const programs=root.querySelector('.cards')?.closest('section');if(!programs)return;
+  let after=programs;
+  (page.blocks||[]).forEach((b,i)=>{const el=document.createElement('section');el.className='page-block';el.dataset.block=i;el.style.margin='0 0 36px';el.innerHTML=blockHtml(b,previews);const n=Number(style.textSize);if(n>=11&&n<=28)el.style.fontSize=n+'px';if(b.where==='bottom'){el.style.margin='36px 0';after.after(el);after=el}else programs.before(el)});
+}
+const baseRenderHome=renderHome;
+renderHome=function(data){baseRenderHome(data);if(data)applyPage(document,data)};
