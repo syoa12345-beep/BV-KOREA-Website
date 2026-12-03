@@ -134,11 +134,12 @@
           "url": "",
           "note": "다운로드 비밀번호가 필요합니다.",
           "lock": {
-            "file": "assets/files/1796280327000/BV_Player.apk.locked",
-            "name": "BV_Player.apk",
-            "s": "gXUwve7SwEf0rMjrqI9rhQ==",
-            "i": "daR8tHolBO3EILql"
-          }
+            "file": "assets/files/1796292816822/BV_Player_VER1.9.apk.locked",
+            "name": "BV_Player_VER1.9.apk",
+            "s": "xoG6ZhKRIbYzL/MwR9sCrg==",
+            "i": "PdKBfSbeOymrsvoX"
+          },
+          "version": "1.9"
         }
       ],
       "order": 2,
