@@ -52,7 +52,7 @@
       "eyebrow": "CREATIVE STUDIO",
       "symbol": "ST",
       "image": "",
-      "order": 2,
+      "order": 3,
       "visible": true,
       "legacyPage": "bv-studio.html",
       "version": "",
@@ -81,7 +81,7 @@
       "eyebrow": "KOREAN WORKFLOW",
       "symbol": "文",
       "image": "assets/programs/bv-panseo.png",
-      "order": 3,
+      "order": 4,
       "visible": true,
       "legacyPage": "bv-panseo.html",
       "version": "",
@@ -104,6 +104,29 @@
         "다운로드 및 업데이트 안내",
         "사용법 영상 연결"
       ]
+    },
+    "bv-player-apk": {
+      "name": "BV Player APK(스마트폰용)",
+      "eyebrow": "ANDROID APP",
+      "symbol": "APK",
+      "image": "assets/programs/bv-player.png",
+      "visible": true,
+      "version": "",
+      "platforms": "Android 스마트폰",
+      "description": "스마트폰에 설치해서 사용하는 BV Player입니다.",
+      "longDescription": "BV Player 스마트폰용 APK 안내 페이지입니다.",
+      "repository": "",
+      "youtube": "",
+      "features": [],
+      "versions": [
+        {
+          "type": "link",
+          "label": "APK 다운로드",
+          "url": "",
+          "note": "APK 파일 준비 중입니다."
+        }
+      ],
+      "order": 2
     }
   },
   "page": {
