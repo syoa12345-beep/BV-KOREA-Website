@@ -72,10 +72,29 @@ function applyPage(root,data,previews={}){const page=data.page||{},texts=page.te
   const main=programs.parentNode,els={hero:main.querySelector('.hero'),programs};
   (page.blocks||[]).forEach((b,i)=>{const el=document.createElement('section');el.className='page-block';el.dataset.block=i;el.style.margin='36px 0';el.innerHTML=blockHtml(b,previews);const n=Number(style.textSize);if(n>=11&&n<=28)el.style.fontSize=n+'px';els[b.id||'b'+i]=el;if(b.pos)floatAt(el,b.pos)});
   pageOrder(page).forEach(id=>{const el=els[id];if(el){el.dataset.sec=id;main.appendChild(el)}});
+  applyItems(root,data);
 }
 // 자유 배치: 넓은 화면에서는 지정한 자리에, 좁은 화면(스마트폰)에서는 순서대로 표시
 function floatAt(el,pos){const num=(v,min,max)=>Math.min(max,Math.max(min,Number(v)||0));el.classList.add('page-float');el.style.setProperty('--x',num(pos.x,0,90)+'%');el.style.setProperty('--y',num(pos.y,0,20000)+'px');el.style.setProperty('--w',num(pos.w,10,100)+'%')}
 document.head.insertAdjacentHTML('beforeend','<style>@media(min-width:900px){main:has(>.page-float){position:relative}main>.page-float{position:absolute;left:var(--x);top:var(--y);width:var(--w);margin:0!important;z-index:2}}</style>');
+// 화면의 요소 하나하나: 위치(PC 화면), 크기, 글자색, 배경색
+function pageItems(root,data){const out=[];const add=(k,el,name)=>{if(el)out.push({key:k,el,name})};
+  const names={heroKicker:'작은 제목',heroTitle:'큰 제목 첫 줄',heroAccent:'큰 제목 둘째 줄',secKicker:'목록 작은 제목',secTitle:'목록 제목',secNote:'목록 설명',footLeft:'맨 아래 왼쪽 글',footRight:'맨 아래 오른쪽 글'};
+  for(const [k,sel] of Object.entries(PAGE_TEXTS))add(k,root.querySelector(sel),names[k]);
+  add('intro',root.querySelector('.hero p'),'소개 문구');
+  const ids=sortedPrograms(data,false).map(x=>x[0]);
+  root.querySelectorAll('.cards .program-card:not(.v-add)').forEach((el,i)=>{const id=el.dataset.id||ids[i];if(id)add('card:'+id,el,'프로그램 카드')});
+  root.querySelectorAll('.page-block').forEach(el=>{const i=Number(el.dataset.block),b=data.page.blocks[i];add('block:'+(b.id||'b'+i),el,{text:'글',image:'사진',youtube:'유튜브 영상'}[b.type]||'칸')});
+  return out}
+function itemStyle(el,s={}){const num=(v,min,max)=>Math.min(max,Math.max(min,Number(v)||0));
+  const moved=!!(s.x||s.y),sized=!!s.size&&s.size!==100;
+  el.classList.toggle('pg-moved',moved);el.classList.toggle('pg-sized',sized);
+  if(el.tagName==='SPAN'&&(moved||sized))el.style.display='inline-block';
+  el.style.setProperty('--mx',num(s.x,-1500,1500)/1160);el.style.setProperty('--my',num(s.y,-5000,20000)+'px');el.style.setProperty('--ms',sized?num(s.size,30,300)/100:1);
+  el.classList.toggle('pg-color',!!okColor(s.color));if(okColor(s.color))el.style.setProperty('--ic',s.color);
+  if(okColor(s.bg))el.style.background=s.bg}
+function applyItems(root,data){const items=data.page?.items||{};pageItems(root,data).forEach(({key,el})=>{if(items[key])itemStyle(el,items[key])})}
+document.head.insertAdjacentHTML('beforeend','<style>.pg-color,.pg-color *:not(button):not(input){color:var(--ic)!important}@media(min-width:900px){.pg-sized{scale:var(--ms)}.pg-moved{position:relative;z-index:3;translate:calc(min(1160px,100vw - 40px) * var(--mx)) var(--my)}}</style>');
 // 화면 위에서 아래로 놓이는 순서: 'hero'(큰 제목), 'programs'(목록), 추가한 칸들
 function pageOrder(page){const blocks=page.blocks||[],ids=blocks.map((b,i)=>b.id||'b'+i);
   let order=(page.order||[]).filter(x=>x==='hero'||x==='programs'||ids.includes(x));

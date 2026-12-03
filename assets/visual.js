@@ -19,22 +19,18 @@ const open=()=>{render();box.hidden=false;document.body.style.overflow='hidden'}
 function render(){
   if(!data)return;
   const top=box.scrollTop;
-  box.innerHTML=`<header class="wrap topbar"><span class="brand">BV <span>KOREA</span></span><nav class="nav"><span>PROGRAMS</span><span>관리자 (고치는 중)</span></nav></header><main class="wrap"><section class="hero"><div class="kicker">INDEPENDENT SOFTWARE STUDIO</div><h1>Tools made for<br><span style="color:var(--cyan)">your workflow.</span></h1><p data-intro-edit data-edit="intro">${esc(data.intro||'소개 문구를 입력하세요')}</p></section><section><div class="section-head"><div><div class="kicker">OUR SOFTWARE</div><h2>프로그램</h2></div><p>제품을 선택해 상세 정보와 다운로드를 확인하세요.</p></div><div class="cards">${sortedPrograms(data,true).map(([id,p])=>{const img=previews[p.image]||safeImg(p.image);return `<div class="program-card" draggable="true" data-id="${esc(id)}"><div style="display:flex;justify-content:flex-end;gap:6px"><span style="margin-right:auto;cursor:grab;font-size:12px;color:#7de3f4">⠿ 끌어서 옮기기</span><button type="button" class="pill pill-btn" data-move="-1" aria-label="앞으로 옮기기">◀</button><button type="button" class="pill pill-btn" data-move="1" aria-label="뒤로 옮기기">▶</button></div><div class="symbol${img?' has-img':''}" data-edit="image" title="아이콘 바꾸기">${img?`<img src="${esc(img)}" alt="">`:esc(p.symbol||'BV')}</div><div class="eyebrow">${esc(p.eyebrow||'SOFTWARE')}${p.visible===false?' · 비공개':''}</div><h3 data-edit="name">${esc(p.name)}</h3><p data-edit="description">${esc(p.description||'소개 문구를 입력하세요')}</p><div class="v-btns">${p.versions.map((v,i)=>`<button type="button" class="pill pill-btn" data-btn="${i}">${v.lock?'🔒 ':''}${esc(v.label)}</button>`).join('')}<button type="button" class="pill pill-btn" data-btn="new">＋ 버튼</button></div></div>`}).join('')}<button type="button" class="program-card v-add">＋ 새 프로그램</button></div></section></main><footer class="wrap footer"><span>© BV KOREA · SOFTWARE STUDIO</span><span>Independent tools. Thoughtful workflow.</span></footer><div class="v-bar"><button type="button" class="btn primary" id="vSave">저장</button><button type="button" class="btn" id="vUndo" ${past.length?'':'disabled'}>↶ 되돌리기</button><button type="button" class="btn" id="vRedo" ${future.length?'':'disabled'}>↷ 다시 실행</button><button type="button" class="btn" data-addblock="text">＋ 글</button><button type="button" class="btn" data-addblock="image">＋ 사진</button><button type="button" class="btn" data-addblock="youtube">＋ 유튜브</button><button type="button" class="btn" id="vStyle">꾸미기</button><button type="button" class="btn" id="vClose">자세한 관리 (삭제·상세 설명)</button><span id="vStatus" role="status" class="status${bad?' danger':''}">${esc(message)}</span></div><input type="file" id="vFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>`;
+  box.innerHTML=`<header class="wrap topbar"><span class="brand">BV <span>KOREA</span></span><nav class="nav"><span>PROGRAMS</span><span>관리자 (고치는 중)</span></nav></header><main class="wrap"><section class="hero"><div class="kicker">INDEPENDENT SOFTWARE STUDIO</div><h1>Tools made for<br><span style="color:var(--cyan)">your workflow.</span></h1><p data-intro-edit data-edit="intro">${esc(data.intro||'소개 문구를 입력하세요')}</p></section><section><div class="section-head"><div><div class="kicker">OUR SOFTWARE</div><h2>프로그램</h2></div><p>제품을 선택해 상세 정보와 다운로드를 확인하세요.</p></div><div class="cards">${sortedPrograms(data,true).map(([id,p])=>{const img=previews[p.image]||safeImg(p.image);return `<div class="program-card" data-id="${esc(id)}"><div style="display:flex;justify-content:flex-end;gap:6px"><button type="button" class="pill pill-btn" data-move="-1" aria-label="앞으로 옮기기">◀</button><button type="button" class="pill pill-btn" data-move="1" aria-label="뒤로 옮기기">▶</button></div><div class="symbol${img?' has-img':''}" data-edit="image" title="아이콘 바꾸기">${img?`<img src="${esc(img)}" alt="">`:esc(p.symbol||'BV')}</div><div class="eyebrow">${esc(p.eyebrow||'SOFTWARE')}${p.visible===false?' · 비공개':''}</div><h3 data-edit="name">${esc(p.name)}</h3><p data-edit="description">${esc(p.description||'소개 문구를 입력하세요')}</p><div class="v-btns">${p.versions.map((v,i)=>`<button type="button" class="pill pill-btn" data-btn="${i}">${v.lock?'🔒 ':''}${esc(v.label)}</button>`).join('')}<button type="button" class="pill pill-btn" data-btn="new">＋ 버튼</button></div></div>`}).join('')}<button type="button" class="program-card v-add">＋ 새 프로그램</button></div></section></main><footer class="wrap footer"><span>© BV KOREA · SOFTWARE STUDIO</span><span>Independent tools. Thoughtful workflow.</span></footer><div class="v-bar"><button type="button" class="btn primary" id="vSave">저장</button><button type="button" class="btn" id="vUndo" ${past.length?'':'disabled'}>↶ 되돌리기</button><button type="button" class="btn" id="vRedo" ${future.length?'':'disabled'}>↷ 다시 실행</button><button type="button" class="btn" data-addblock="text">＋ 글</button><button type="button" class="btn" data-addblock="image">＋ 사진</button><button type="button" class="btn" data-addblock="youtube">＋ 유튜브</button><button type="button" class="btn" id="vStyle">꾸미기</button><button type="button" class="btn" id="vClose">자세한 관리 (삭제·상세 설명)</button><span id="vStatus" role="status" class="status${bad?' danger':''}">${esc(message)}</span></div><input type="file" id="vFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>`;
   decorate();
   box.querySelector('#vUndo').onclick=undo;box.querySelector('#vRedo').onclick=redo;
   box.scrollTop=top;
   box.querySelectorAll('[data-id]').forEach(card=>{const id=card.dataset.id,p=data.programs[id];
     card.querySelector('[data-edit=image]').onclick=()=>pickImage(id);
     card.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{const ids=sortedPrograms(data,true).map(x=>x[0]),to=ids.indexOf(id)+Number(b.dataset.move);if(to>=0&&to<ids.length)move(id,to)});
-    card.ondragstart=e=>e.dataTransfer.setData('text/plain',id);
-    card.style.cursor='grab';card.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-sec'))return;e.preventDefault();card.style.borderColor='#7de3f4'};card.ondragleave=()=>card.style.borderColor='';
-    card.ondrop=e=>{e.preventDefault();const from=e.dataTransfer.getData('text/plain');if(from!==id&&data.programs[from])move(from,sortedPrograms(data,true).map(x=>x[0]).indexOf(id))};
     for(const k of ['name','description'])card.querySelector(`[data-edit=${k}]`).onclick=e=>editText(e.currentTarget,p,k);
     card.querySelectorAll('[data-btn]').forEach(b=>b.onclick=()=>editButton(p,b.dataset.btn));
   });
   box.querySelector('[data-intro-edit]').onclick=e=>editText(e.currentTarget,data,'intro');
   box.querySelector('.v-add').onclick=addProgram;
-  const end=box.querySelector('.v-add');end.ondragover=e=>{if(!e.dataTransfer.types.includes('application/x-sec'))e.preventDefault()};end.ondrop=e=>{e.preventDefault();const from=e.dataTransfer.getData('text/plain');if(data.programs[from])move(from,Object.keys(data.programs).length-1)};
   box.querySelector('#vClose').onclick=close;
   box.querySelector('#vSave').onclick=async()=>{try{status('저장 중…');await commit('Edit from visual editor');status('저장했습니다. 홈페이지 반영까지 몇 분 걸릴 수 있습니다.');renderList()}catch(e){status('저장 실패: '+e.message,true)}};
 }
@@ -42,40 +38,60 @@ const page=()=>{const p=data.page||(data.page={});p.texts=p.texts||{};p.blocks=p
 function decorate(){
   applyPage(box,data,previews);
   for(const [key,sel] of Object.entries(PAGE_TEXTS)){const el=box.querySelector(sel);if(!el)continue;el.dataset.edit=key;el.onclick=()=>{const holder={[key]:el.textContent};editText(el,holder,key,v=>{page().texts[key]=v;changed()})}}
-  box.querySelectorAll('.page-block').forEach(el=>{const i=Number(el.dataset.block),b=data.page.blocks[i];const tools=document.createElement('div');tools.style.cssText='display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px;font-size:12px';tools.innerHTML=`<span class="pill pill-btn" data-a="free" style="cursor:move;touch-action:none">✥ 자유 이동</span>${b.pos?'<button type="button" class="pill pill-btn" data-a="dock">제자리로</button>':''}<button type="button" class="pill pill-btn" data-a="edit">고치기</button><button type="button" class="pill pill-btn" data-a="del">삭제</button>`;el.prepend(tools);
-    freeDrag(el,tools.querySelector('[data-a=free]'),i);const dock=tools.querySelector('[data-a=dock]');if(dock)dock.onclick=()=>{delete page().blocks[i].pos;changed()};
+  box.querySelectorAll('.page-block').forEach(el=>{const i=Number(el.dataset.block),b=data.page.blocks[i];const tools=document.createElement('div');tools.style.cssText='display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px;font-size:12px';tools.innerHTML=`<button type="button" class="pill pill-btn" data-a="edit">고치기</button><button type="button" class="pill pill-btn" data-a="del">삭제</button>`;el.prepend(tools);
     tools.querySelector('[data-a=edit]').onclick=()=>editBlock(b.type,i);
     tools.querySelector('[data-a=del]').onclick=()=>{if(confirm('이 칸을 삭제할까요?')){page().blocks.splice(i,1);changed()}}});
-  sectionTools();
+  canvasTools();
   box.querySelectorAll('[data-addblock]').forEach(b=>b.onclick=()=>editBlock(b.dataset.addblock));
   box.querySelector('#vStyle').onclick=editStyle;
 }
-function freeDrag(el,handle,i){
-  handle.onpointerdown=e=>{e.preventDefault();if(innerWidth<900)return status('자유 이동은 PC처럼 넓은 화면에서 할 수 있습니다.',true);
-    const main=el.parentNode,m=main.getBoundingClientRect(),r=el.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;
-    const w=page().blocks[i].pos?.w||(page().blocks[i].type==='text'?35:40);let pos=null;
-    const moveTo=ev=>{const now=main.getBoundingClientRect();pos={x:Math.round(Math.min(100-w,Math.max(0,(ev.clientX-Math.min(dx,now.width*w/100-20)-now.left)/now.width*100))*10)/10,y:Math.round(Math.max(0,ev.clientY-dy-now.top)),w};main.style.position='relative';floatAt(el,pos);
-      if(ev.clientY<80)box.scrollBy(0,-14);else if(ev.clientY>innerHeight-130)box.scrollBy(0,14)};
-    const up=()=>{removeEventListener('pointermove',moveTo);removeEventListener('pointerup',up);if(pos){page().blocks[i].pos=pos;changed()}};
-    addEventListener('pointermove',moveTo);addEventListener('pointerup',up)};
+// 요소를 잡고 끌면 이동, 누르면 색상창, 두 번 누르면 글 고치기
+let selected='';
+const itemOf=key=>{const it=page().items||(page().items={});return it[key]||(it[key]={})};
+function textEditor(key,el){
+  if(key.startsWith('card:')){const p=data.programs[key.slice(5)];return [['이름 고치기',()=>editText(el.querySelector('h3'),p,'name')],['소개 고치기',()=>editText(el.querySelector('p'),p,'description')],['아이콘 바꾸기',()=>pickImage(key.slice(5))]]}
+  if(key.startsWith('block:')){const i=Number(el.dataset.block);return [['내용 고치기',()=>editBlock(page().blocks[i].type,i)]]}
+  if(key==='intro')return [['글 고치기',()=>editText(el,data,'intro')]];
+  return [['글 고치기',()=>editText(el,{[key]:el.textContent},key,v=>{page().texts[key]=v;changed()})]];
 }
-// 큰 제목 / 프로그램 목록 / 추가한 칸의 순서
-function layout(){const p=page();p.blocks.forEach((b,i)=>{if(!b.id)b.id='b'+i});return pageOrder(p)}
-function placeSection(id,target,after){if(id===target)return;const o=layout().filter(x=>x!==id);const at=o.indexOf(target);if(at<0)return;o.splice(after?at+1:at,0,id);data.page.order=o;changed()}
-function stepSection(id,dir){const o=layout(),i=o.indexOf(id),t=o[i+dir];if(t)placeSection(id,t,dir>0)}
-function sectionTools(){
-  box.querySelectorAll('[data-sec]').forEach(el=>{const id=el.dataset.sec,bar=document.createElement('div');bar.className='v-sec';bar.style.cssText='display:flex;gap:6px;justify-content:flex-start;align-items:center;margin:8px 0;font-size:12px';
-    bar.innerHTML=`<span class="pill pill-btn" draggable="true" style="cursor:grab">⠿ 끌어서 옮기기 · ${id==='hero'?'큰 제목':id==='programs'?'프로그램 목록':'칸'}</span><button type="button" class="pill pill-btn" data-s="-1" aria-label="위로">▲</button><button type="button" class="pill pill-btn" data-s="1" aria-label="아래로">▼</button>`;
-    el.prepend(bar);
-    const handle=bar.querySelector('[draggable]');handle.ondragstart=e=>{e.dataTransfer.setData('application/x-sec',id);e.dataTransfer.setDragImage(handle,10,10)};
-    bar.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>stepSection(id,Number(b.dataset.s)));
-    const isSec=e=>e.dataTransfer.types.includes('application/x-sec');
-    const mark=v=>{el.style.boxShadow=v};
-    el.ondragover=e=>{if(!isSec(e))return;e.preventDefault();const r=el.getBoundingClientRect();mark(e.clientY>r.top+r.height/2?'0 4px 0 #7de3f4':'0 -4px 0 #7de3f4');
-      if(e.clientY<90)box.scrollBy(0,-18);else if(e.clientY>innerHeight-150)box.scrollBy(0,18)};
-    el.ondragleave=()=>mark('');
-    el.ondrop=e=>{if(!isSec(e))return;e.preventDefault();mark('');const r=el.getBoundingClientRect();placeSection(e.dataTransfer.getData('application/x-sec'),id,e.clientY>r.top+r.height/2)};
+function canvasTools(){
+  page().items=page().items||{};
+  const list=pageItems(box,data);
+  list.forEach(({key,el,name})=>{
+    el.dataset.item=key;el.style.cursor='move';el.style.touchAction='none';el.style.userSelect='none';
+    if(el.tagName==='SPAN')el.style.display='inline-block';
+    if(el.matches('.hero .kicker,.hero h1 span,.section-head .kicker,.section-head h2,.footer span'))el.style.width='fit-content';
+    el.querySelectorAll('[data-edit]').forEach(x=>{x.onclick=null});el.onclick=null;
+    el.querySelectorAll('img,iframe').forEach(x=>{x.draggable=false;x.style.pointerEvents='none'});
+    el.onpointerdown=e=>{
+      if(e.button!==0||e.target.closest('button,input,textarea'))return;
+      e.preventDefault();e.stopPropagation();document.activeElement&&document.activeElement.blur();
+      if(!el.isConnected){el=box.querySelector(`[data-item="${key}"]`);if(!el)return}
+      const sx=e.clientX,sy=e.clientY,start={...(page().items[key]||{})},unit=Math.min(1160,innerWidth-40)/1160,target=el;let next=null;
+      const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!next&&Math.hypot(dx,dy)<5)return;if(innerWidth<900){status('위치 옮기기는 PC처럼 넓은 화면에서 할 수 있습니다.',true);return}
+        next={...start,x:Math.round((start.x||0)+dx/unit),y:Math.round((start.y||0)+dy)};itemStyle(target,next)};
+      const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);selected=key;if(next){page().items[key]=next;changed()}else showPanel()};
+      addEventListener('pointermove',mv);addEventListener('pointerup',up);
+    };
+    el.ondblclick=e=>{if(e.target.closest('button,input,textarea'))return;const first=textEditor(key,el)[0];if(first)first[1]()};
   });
+  showPanel();
+}
+function showPanel(){
+  box.querySelector('.v-panel')?.remove();
+  box.querySelectorAll('[data-item]').forEach(x=>x.style.outline='');
+  const found=pageItems(box,data).find(x=>x.key===selected);if(!found)return;
+  const {key,el,name}=found,st=page().items[key]||{};el.style.outline='2px solid #7de3f4';
+  const panel=document.createElement('div');panel.className='v-panel';
+  panel.style.cssText='position:fixed;right:14px;top:86px;z-index:60;width:230px;max-width:calc(100% - 28px);padding:14px;border:1px solid #7de3f4;border-radius:16px;background:#101622;color:#edf3fb;font-size:13px;display:grid;gap:9px';
+  const actions=textEditor(key,el);
+  panel.innerHTML=`<b>${esc(name)}</b><label style="display:flex;justify-content:space-between;align-items:center">글자 색<input type="color" data-c="color" value="${okColor(st.color)||'#edf3fb'}"></label><label style="display:flex;justify-content:space-between;align-items:center">배경 색<input type="color" data-c="bg" value="${okColor(st.bg)||'#101622'}"></label><label>크기 <span data-sv>${st.size||100}%</span><input type="range" min="30" max="300" step="5" value="${st.size||100}" data-size style="width:100%"></label>${actions.map((a,i)=>`<button type="button" class="pill pill-btn" data-act="${i}">${a[0]}</button>`).join('')}<button type="button" class="pill pill-btn" data-reset>처음 모양으로</button><button type="button" class="pill pill-btn" data-x>닫기</button>`;
+  box.appendChild(panel);
+  panel.querySelectorAll('[data-c]').forEach(i=>i.onchange=()=>{itemOf(key)[i.dataset.c]=i.value;changed()});
+  const range=panel.querySelector('[data-size]');range.oninput=()=>{panel.querySelector('[data-sv]').textContent=range.value+'%';itemStyle(el,{...st,size:Number(range.value)})};range.onchange=()=>{itemOf(key).size=Number(range.value);changed()};
+  panel.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>actions[Number(b.dataset.act)][1]());
+  panel.querySelector('[data-reset]').onclick=()=>{delete page().items[key];if(key.startsWith('block:'))delete page().blocks[Number(el.dataset.block)].pos;changed()};
+  panel.querySelector('[data-x]').onclick=()=>{selected='';showPanel()};
 }
 function modal(html,onOk){const dlg=document.createElement('dialog');dlg.className='pw-dialog';dlg.innerHTML=`<form class="pw-form">${html}<div class="status danger" role="alert"></div><div class="admin-actions"><button class="btn primary" type="submit">확인</button><button class="btn" type="button" data-cancel>취소</button></div></form>`;document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();const f=dlg.querySelector('form'),msg=dlg.querySelector('.status');dlg.querySelector('[data-cancel]').onclick=()=>dlg.close();f.onsubmit=async e=>{e.preventDefault();const ok=f.querySelector('[type=submit]');ok.disabled=true;try{await onOk(f.elements);dlg.close();changed()}catch(err){msg.textContent=err.message;ok.disabled=false}};dlg.showModal();return dlg}
 async function putImage(f,prefix){const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'}[f.type];if(!ext||f.size>2*1024*1024)throw Error('PNG, JPG, WEBP, GIF 그림을 2MB 이하로 올려 주세요.');const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});const path=`assets/programs/${prefix}-${Date.now()}.${ext}`;await api(`/repos/${owner}/${repo}/contents/${path}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`Upload image ${path}`,content:url.split(',')[1]})});previews[path]=url;return path}
@@ -86,7 +102,7 @@ function editBlock(type,index){
     if(type==='text'){b.text=el.text.value.trim();if(!b.text)throw Error('글을 입력하세요.');b.align=el.center.checked?'center':'left'}
     else if(type==='image'){const f=el.file.files[0];if(f)b.src=await putImage(f,'page');if(!b.src)throw Error('사진을 선택하세요.')}
     else{b.url=el.url.value.trim();if(!ytId(b.url))throw Error('영상 하나의 주소를 넣어 주세요. (채널 주소는 안 됩니다)')}
-    if(old)page().blocks[index]=b;else{layout();b.where=el.where.value;b.id='b'+Date.now().toString(36);page().blocks.push(b)}});
+    if(old)page().blocks[index]=b;else{b.where=el.where.value;b.id='b'+Date.now().toString(36);page().blocks.push(b)}});
 }
 function editStyle(){
   const st=page().style;
