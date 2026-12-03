@@ -50,7 +50,7 @@ function decorate(){
 let selected='';
 const itemOf=key=>{const it=page().items||(page().items={});return it[key]||(it[key]={})};
 function textEditor(key,el){
-  if(key.startsWith('card:')){const p=data.programs[key.slice(5)];return [['이름 고치기',()=>editText(el.querySelector('h3'),p,'name')],['소개 고치기',()=>editText(el.querySelector('p'),p,'description')],['아이콘 바꾸기',()=>pickImage(key.slice(5))],['설명 영상 넣기 (상세 페이지)',()=>detailVideo(p)],['상세 페이지 버튼 관리',()=>detailButtons(p)]]}
+  if(key.startsWith('card:')){const p=data.programs[key.slice(5)];return [['이름 고치기',()=>editText(el.querySelector('h3'),p,'name')],['소개 고치기',()=>editText(el.querySelector('p'),p,'description')],['아이콘 바꾸기',()=>pickImage(key.slice(5))],['설명 영상 넣기 (상세 페이지)',()=>detailVideo(p)],['상세 페이지 버튼 관리',()=>detailButtons(p)],['상세 설명 쓰기',()=>detailText(p)],['상세 페이지 사진',()=>detailPhotos(p)]]}
   if(key.startsWith('block:')){const i=Number(el.dataset.block);return [['내용 고치기',()=>editBlock(page().blocks[i].type,i)]]}
   if(key==='intro')return [['글 고치기',()=>editText(el,data,'intro')]];
   return [['글 고치기',()=>editText(el,{[key]:el.textContent},key,v=>{page().texts[key]=v;changed()})]];
@@ -133,6 +133,8 @@ document.addEventListener('keydown',e=>{
 function detailVideo(p){modal(`<h2>${esc(p.name)} 설명 영상</h2><div class="field"><label>유튜브 영상 주소 (비우면 영상 없음)</label><input name="url" value="${esc(p.youtube||'')}" placeholder="https://youtu.be/..."></div>`,async el=>{const u=el.url.value.trim();if(u&&!ytId(u))throw Error('영상 하나의 주소를 넣어 주세요. (채널 주소는 안 됩니다)');p.youtube=u})}
 // 상세 페이지에 나오는 버튼 목록
 function detailButtons(p){const dlg=document.createElement('dialog');dlg.className='pw-dialog';dlg.innerHTML=`<div class="pw-form"><h2>${esc(p.name)} 상세 페이지 버튼</h2><div style="display:grid;gap:8px">${p.versions.map((v,i)=>`<button type="button" class="btn" data-btn="${i}">${v.lock?'🔒 ':''}${esc(v.label)} 고치기·삭제</button>`).join('')}<button type="button" class="btn" data-btn="new">＋ 버튼 추가</button></div><div class="admin-actions"><button type="button" class="btn" data-cancel>닫기</button></div></div>`;document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();dlg.querySelector('[data-cancel]').onclick=()=>dlg.close();dlg.querySelectorAll('[data-btn]').forEach(b=>b.onclick=()=>{dlg.close();editButton(p,b.dataset.btn)});dlg.showModal()}
+function detailText(p){modal(`<h2>${esc(p.name)} 상세 설명</h2><div class="field"><label>상세 페이지 설명</label><textarea name="text" style="min-height:180px">${esc(p.longDescription||'')}</textarea></div>`,async el=>{p.longDescription=el.text.value.trim()})}
+function detailPhotos(p){const list=p.gallery||[];const dlg=modal(`<h2>${esc(p.name)} 상세 페이지 사진</h2><div style="display:grid;gap:8px">${list.map((src,i)=>`<label class="check"><input type="checkbox" name="del${i}"> <img src="${esc(previews[src]||safeImg(src))}" alt="" style="height:56px;border-radius:8px"> 삭제</label>`).join('')}</div><div class="field"><label>사진 추가 (여러 장 선택 가능)</label><input type="file" name="files" multiple accept="image/png,image/jpeg,image/webp,image/gif"></div>`,async el=>{const kept=list.filter((x,i)=>!el['del'+i].checked);for(const [n,f] of [...el.files.files].entries())kept.push(await putImage(f,`detail-${n}`));p.gallery=kept})}
 function showPanel(){
   box.querySelector('.v-panel')?.remove();box.querySelectorAll('.v-grip').forEach(x=>x.remove());
   box.querySelectorAll('[data-item]').forEach(x=>x.style.outline='');

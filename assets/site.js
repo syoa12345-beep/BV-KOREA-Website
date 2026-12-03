@@ -119,3 +119,9 @@ const baseRenderDetail=renderDetail;
 renderDetail=function(data,id){baseRenderDetail(data,id);const p=data?.programs?.[id],grid=document.querySelector('.detail-grid');document.querySelector('[data-video]')?.remove();
   const vid=p&&p.visible!==false?ytId(p.youtube):'';if(!vid||!grid)return;
   const box=document.createElement('section');box.dataset.video='';box.className='wrap';box.style.cssText='margin:0 auto 36px;width:100%';box.innerHTML=blockHtml({type:'youtube',url:p.youtube});grid.before(box)};
+
+// 상세 페이지: 설명 사진들
+const baseRenderDetail2=renderDetail;
+renderDetail=function(data,id){baseRenderDetail2(data,id);const p=data?.programs?.[id],grid=document.querySelector('.detail-grid');document.querySelector('[data-gallery]')?.remove();
+  const list=p&&p.visible!==false?(p.gallery||[]).map(safeImg).filter(Boolean):[];if(!list.length||!grid)return;
+  const box=document.createElement('section');box.dataset.gallery='';box.style.cssText='display:grid;gap:18px;max-width:920px;margin:0 auto 36px';box.innerHTML=list.map(src=>blockHtml({type:'image',src})).join('');grid.before(box)};
