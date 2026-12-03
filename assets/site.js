@@ -6,7 +6,10 @@ const LEGACY_PAGES={'bv-player':'bv-player.html','bv-studio':'bv-studio.html','b
 const LEGACY_SYMBOLS={'bv-player':'BV','bv-studio':'ST','bv-panseo':'文'};
 
 async function fetchJson(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(String(r.status));return r.json()}
-async function loadSiteData(){let d=null;try{d=await fetchJson(`${DATA_URL}?t=${Date.now()}`)}catch(e){try{d=await fetchJson(`site-data.json?t=${Date.now()}`)}catch(_){d=null}}return d?normalizeData(d):null}
+async function loadSiteData(){
+// 관리자 미리보기: 저장하기 전 내용을 같은 사이트의 관리자 화면에서 받아 표시
+if(new URLSearchParams(location.search).has('preview')&&window.parent!==window){try{if(window.parent.__bvPreview)return normalizeData(JSON.parse(window.parent.__bvPreview))}catch(_){}}
+let d=null;try{d=await fetchJson(`${DATA_URL}?t=${Date.now()}`)}catch(e){try{d=await fetchJson(`site-data.json?t=${Date.now()}`)}catch(_){d=null}}return d?normalizeData(d):null}
 
 /* 이전 형식(site-data.json v1)과 새 형식을 모두 지원 */
 function normalizeData(d){d=d||{};const progs=d.programs&&typeof d.programs==='object'?d.programs:{};let i=0;for(const [id,p] of Object.entries(progs)){i++;if(!p||typeof p!=='object'){delete progs[id];continue}if(p.order===undefined||p.order===null||p.order==='')p.order=i;p.order=Number(p.order)||i;if(p.visible===undefined)p.visible=true;if(!p.symbol)p.symbol=LEGACY_SYMBOLS[id]||String(p.name||'BV').replace(/[^0-9A-Za-z가-힣一-龥]/g,'').slice(0,2).toUpperCase()||'BV';if(p.legacyPage===undefined&&LEGACY_PAGES[id])p.legacyPage=LEGACY_PAGES[id];p.versions=Array.isArray(p.versions)?p.versions:[];p.versions.forEach(v=>{if(!v.type)v.type=v.fileId?'file':'link'});p.features=Array.isArray(p.features)?p.features:[]}d.programs=progs;return d}
