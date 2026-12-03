@@ -71,8 +71,8 @@ function canvasTools(){
       if(key.startsWith('card:'))return cardDrag(e,el,key);
       const sx=e.clientX,sy=e.clientY,start={...(page().items[key]||{})},unit=Math.min(1160,innerWidth-40)/1160,target=el;let next=null;
       const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!next&&Math.hypot(dx,dy)<5)return;if(innerWidth<900){status('위치 옮기기는 PC처럼 넓은 화면에서 할 수 있습니다.',true);return}
-        next={...start,x:Math.round((start.x||0)+dx/unit),y:Math.round((start.y||0)+dy)};itemStyle(target,next)};
-      const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);selected=key;if(next){page().items[key]=next;changed()}else showPanel()};
+        next={...start,x:Math.round((start.x||0)+dx/unit),y:Math.round((start.y||0)+dy)};itemStyle(target,next);const fix=snap(target);if(fix.dx||fix.dy){next={...next,x:Math.round(next.x+fix.dx/unit),y:Math.round(next.y+fix.dy)};itemStyle(target,next)}};
+      const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);clearGuides();selected=key;if(next){page().items[key]=next;changed()}else showPanel()};
       addEventListener('pointermove',mv);addEventListener('pointerup',up);
     };
     el.ondblclick=e=>{if(e.target.closest('button,input,textarea'))return;const first=textEditor(key,el)[0];if(first)first[1]()};
@@ -89,8 +89,9 @@ function freePhoto(el,b){
     if(innerWidth<900)return status('사진 위치와 크기는 PC처럼 넓은 화면에서 바꿀 수 있습니다.',true);
     const m=el.parentNode.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,from={...b.pos};let next=null;
     const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!next&&Math.hypot(dx,dy)<4)return;const px=dx/m.width*100,r=v=>Math.round(v*10)/10;
-      next=resize?{...from,w:r(Math.min(100-from.x,Math.max(10,from.w+px)))}:{...from,x:r(Math.min(90,Math.max(0,from.x+px))),y:Math.round(Math.max(0,from.y+dy))};floatAt(el,next)};
-    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);selected=key;if(next){b.pos=next;changed()}else showPanel()};
+      next=resize?{...from,w:r(Math.min(100-from.x,Math.max(10,from.w+px)))}:{...from,x:r(Math.min(90,Math.max(0,from.x+px))),y:Math.round(Math.max(0,from.y+dy))};floatAt(el,next);
+      const fix=snap(el,resize),fx=fix.dx/m.width*100;if(fix.dx||fix.dy){next=resize?{...next,w:r(Math.min(100-from.x,Math.max(10,next.w+fx)))}:{...next,x:r(Math.min(90,Math.max(0,next.x+fx))),y:Math.round(Math.max(0,next.y+fix.dy))};floatAt(el,next)}};
+    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);clearGuides();selected=key;if(next){b.pos=next;changed()}else showPanel()};
     addEventListener('pointermove',mv);addEventListener('pointerup',up)};
   const img=el.querySelector('img');if(img){img.style.width='100%'}
   el.onpointerdown=e=>start(e,false);grip.onpointerdown=e=>start(e,true);
@@ -100,15 +101,28 @@ function cardDrag(e,el,key){
   const id=key.slice(5),sx=e.clientX,sy=e.clientY;let dragging=false,target=null;
   const clear=()=>box.querySelectorAll('.cards>.program-card').forEach(c=>c.style.boxShadow='');
   const mv=ev=>{if(!dragging&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;dragging=true;el.style.opacity='.6';el.style.pointerEvents='none';el.style.transition='none';el.style.transform=`translate(${ev.clientX-sx}px,${ev.clientY-sy}px)`;el.style.zIndex=9;
-    clear();target=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('#visualPanel .cards>.program-card')||null;if(target)target.style.boxShadow='0 0 0 4px #7de3f4';
+    clear();slotGuides(el);target=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('#visualPanel .cards>.program-card')||null;if(target)target.style.boxShadow='0 0 0 4px #7de3f4';
     if(ev.clientY<90)box.scrollBy(0,-14);else if(ev.clientY>innerHeight-130)box.scrollBy(0,14)};
-  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);clear();selected=key;
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);clear();clearGuides();selected=key;
     if(!dragging)return showPanel();
     const ids=sortedPrograms(data,true).map(x=>x[0]),to=target?(target.dataset.id?ids.indexOf(target.dataset.id):ids.length-1):-1;
     selected='';const it=page().items[key];if(it){delete it.x;delete it.y}
     if(to>=0&&target!==el)move(id,to);else render()};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);
 }
+// 맞춤 점선: 끄는 동안 다른 요소의 가장자리·가운데와 맞으면 점선을 보이고 붙입니다
+const clearGuides=()=>box.querySelectorAll('.v-guide').forEach(x=>x.remove());
+function guide(css){const d=document.createElement('div');d.className='v-guide';d.style.cssText='position:fixed;z-index:55;pointer-events:none;'+css;box.appendChild(d)}
+function snap(el,resize){
+  clearGuides();const r=el.getBoundingClientRect(),others=[...box.querySelectorAll('main [data-item],main .cards>.program-card,main')].filter(o=>o!==el&&!el.contains(o)&&!o.contains(el)||o.tagName==='MAIN').map(o=>o.getBoundingClientRect()).filter(o=>o.width);
+  const best=(mine,theirs)=>{let hit=null;for(const m of mine)for(const t of theirs){const d=t-m;if(Math.abs(d)<=8&&(!hit||Math.abs(d)<Math.abs(hit.d)))hit={d,at:t}}return hit};
+  const x=best(resize?[r.right]:[r.left,r.left+r.width/2,r.right],others.flatMap(o=>[o.left,o.left+o.width/2,o.right]));
+  const y=resize?null:best([r.top,r.top+r.height/2,r.bottom],others.flatMap(o=>[o.top,o.top+o.height/2,o.bottom]));
+  if(x)guide(`left:${x.at}px;top:0;bottom:0;border-left:2px dashed #ffd166`);
+  if(y)guide(`top:${y.at}px;left:0;right:0;border-top:2px dashed #ffd166`);
+  return {dx:x?x.d:0,dy:y?y.d:0};
+}
+function slotGuides(dragged){clearGuides();box.querySelectorAll('.cards>.program-card').forEach(c=>{if(c===dragged)return;const r=c.getBoundingClientRect();guide(`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border:2px dashed #ffd166;border-radius:20px;box-sizing:border-box`)})}
 function showPanel(){
   box.querySelector('.v-panel')?.remove();
   box.querySelectorAll('[data-item]').forEach(x=>x.style.outline='');
