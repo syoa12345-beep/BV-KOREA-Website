@@ -60,6 +60,14 @@ function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','
 /* ---------- 첫 화면 꾸미기: 문구, 추가 칸(글·사진·유튜브), 색·글자 크기 ---------- */
 const PAGE_TEXTS={heroKicker:'.hero .kicker',heroTitle:'.hero h1 [data-t1]',heroAccent:'.hero h1 [data-t2]',secKicker:'.section-head .kicker',secTitle:'.section-head h2',secNote:'.section-head p',footLeft:'.footer span:first-child',footRight:'.footer span:last-child'};
 const okColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'';
+// 페이지 전체 바탕: 기본(어두움) / 밝게 / 한 가지 색 / 두 색 / 사진
+const bgMode=style=>style.bgMode||(okColor(style.background)?'color':'');
+function applyBackground(target,style,previews={}){const mode=bgMode(style);target.classList.toggle('pg-light',mode==='light');let css='';
+  if(mode==='color')css=okColor(style.background);
+  if(mode==='gradient')css=`linear-gradient(160deg,${okColor(style.background)||'#1b3150'},${okColor(style.background2)||'#080b12'}) fixed`;
+  if(mode==='image'){const src=previews[style.bgImage]||safeImg(style.bgImage),d=1-Math.min(100,Math.max(10,Number(style.bgOpacity)||50))/100;if(src)css=`linear-gradient(rgba(8,11,18,${d}),rgba(8,11,18,${d})) fixed, url("${src.replace(/["\\]/g,'')}") center/cover fixed #080b12`}
+  target.style.background=css}
+document.head.insertAdjacentHTML('beforeend','<style>.pg-light{--bg:#f3f6fb;--text:#152033;--muted:#51607a;--line:#d3dcea;--cyan:#0b7285;background:#f3f6fb!important;color:#152033}.pg-light .program-card,.pg-light .panel{background:#fff}.pg-light .symbol{background:#e4eef7}.pg-light .topbar,.pg-light .footer{border-color:#0000001a}#visualPanel.pg-light .v-bar,.pg-light .v-panel{--text:#edf3fb;--cyan:#7de3f4;color:#edf3fb}.pg-light .v-add{color:#152033!important}</style>');
 function ytId(u){const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);return m?m[1]:''}
 function blockHtml(b,previews={}){if(b.type==='text')return `<div style="white-space:pre-wrap;line-height:1.9;text-align:${b.align==='center'?'center':'left'}">${escapeHtml(b.text||'')}</div>`;if(b.type==='image'){const src=previews[b.src]||safeImg(b.src);return src?`<img src="${escapeHtml(src)}" alt="" style="display:block;max-width:100%;margin:auto;border-radius:18px">`:''}if(b.type==='youtube'){const id=ytId(b.url);return id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}${b.autoplay?`?autoplay=1&mute=1&loop=1&playlist=${id}&playsinline=1`:''}" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="display:block;width:100%;max-width:800px;aspect-ratio:16/9;border:0;border-radius:18px;margin:auto"></iframe>`:''}return ''}
 function applyPage(root,data,previews={}){const page=data.page||{},texts=page.texts||{},style=page.style||{};
@@ -67,7 +75,7 @@ function applyPage(root,data,previews={}){const page=data.page||{},texts=page.te
   for(const [k,sel] of Object.entries(PAGE_TEXTS)){const el=root.querySelector(sel);if(el&&typeof texts[k]==='string')el.textContent=texts[k]}
   const target=root===document?document.body:root,vars=root===document?document.documentElement:root;
   if(okColor(style.accent))vars.style.setProperty('--cyan',style.accent);else vars.style.removeProperty('--cyan');
-  target.style.background=okColor(style.background);target.style.color=okColor(style.text);
+  applyBackground(target,style,previews);target.style.color=okColor(style.text);
   const size=(sel,v,min,max)=>root.querySelectorAll(sel).forEach(el=>{const n=Number(v);el.style.fontSize=n>=min&&n<=max?(sel==='.hero h1'?`min(${n}px,11vw)`:`${n}px`):''});
   size('.hero h1',style.titleSize,24,120);size('.hero p, .page-block',style.textSize,11,28);
   root.querySelectorAll('.page-block,.page-bg').forEach(x=>x.remove());
@@ -96,7 +104,8 @@ function itemStyle(el,s={}){const num=(v,min,max)=>Math.min(max,Math.max(min,Num
   el.style.setProperty('--mx',num(s.x,-1500,1500)/1160);el.style.setProperty('--my',num(s.y,-5000,20000)+'px');el.style.setProperty('--ms',sized?num(s.size,30,300)/100:1);
   el.classList.toggle('pg-color',!!okColor(s.color));if(okColor(s.color))el.style.setProperty('--ic',s.color);
   if(okColor(s.bg))el.style.background=s.bg;
-  const z=num(s.z,0,40);if(s.z!==undefined){el.style.zIndex=z+1;if(!el.matches('.page-float,.page-pip,.pg-moved'))el.style.position='relative'}}
+  const z=num(s.z,0,40);if(s.z!==undefined){el.style.zIndex=z?z+1:-1;if(!el.matches('.page-float,.page-pip,.pg-moved'))el.style.position='relative'}}
+document.head.insertAdjacentHTML('beforeend','<style>main{position:relative;isolation:isolate}</style>');
 function applyItems(root,data){const items=data.page?.items||{};pageItems(root,data).forEach(({key,el})=>{if(items[key])itemStyle(el,items[key])})}
 document.head.insertAdjacentHTML('beforeend','<style>.pg-color,.pg-color *:not(button):not(input){color:var(--ic)!important}@media(min-width:900px){.pg-sized{scale:var(--ms)}.pg-moved{position:relative;z-index:3;translate:calc(min(1160px,100vw - 40px) * var(--mx)) var(--my)}}</style>');
 // 사진 넣는 방식: 화면 전체 배경 / 한쪽 모서리에 띄우기(PIP)
