@@ -65,8 +65,14 @@ const bgMode=style=>style.bgMode||(okColor(style.background)?'color':'');
 function applyBackground(target,style,previews={}){const mode=bgMode(style);target.classList.toggle('pg-light',mode==='light');let css='';
   if(mode==='color')css=okColor(style.background);
   if(mode==='gradient')css=`linear-gradient(160deg,${okColor(style.background)||'#1b3150'},${okColor(style.background2)||'#080b12'}) fixed`;
-  if(mode==='image'){const src=previews[style.bgImage]||safeImg(style.bgImage),d=1-Math.min(100,Math.max(10,Number(style.bgOpacity)||50))/100;if(src)css=`linear-gradient(rgba(8,11,18,${d}),rgba(8,11,18,${d})) fixed, url("${src.replace(/["\\]/g,'')}") center/cover fixed #080b12`}
+  if(mode==='image')css='#080b12';
   target.style.background=css}
+// 사진 바탕: 화면에 고정해서 깔기. 좁은 화면(스마트폰)은 따로 넣은 사진을 사용
+function wallPhoto(root,style,previews={}){if(bgMode(style)!=='image')return;
+  const d=1-Math.min(100,Math.max(10,Number(style.bgOpacity)||50))/100;
+  for(const [kind,path,fit] of [['pc',style.bgImage,style.bgFit==='contain'?'contain':'cover'],['phone',style.bgImageMobile||style.bgImage,'cover']]){const src=previews[path]||safeImg(path);if(!src)continue;const wall=document.createElement('div');wall.className='page-bg wall-'+kind;
+    wall.style.cssText=`position:fixed;inset:0;z-index:-1;pointer-events:none;background:center/${fit} no-repeat #080b12`;wall.style.backgroundImage=`linear-gradient(rgba(8,11,18,${d}),rgba(8,11,18,${d})), url("${src.replace(/["\\]/g,'')}")`;(root===document?document.body:root).prepend(wall)}}
+document.head.insertAdjacentHTML('beforeend','<style>.wall-phone{display:none}@media(max-width:899px){.wall-pc{display:none}.wall-phone{display:block}}</style>');
 document.head.insertAdjacentHTML('beforeend','<style>.pg-light{--bg:#f3f6fb;--text:#152033;--muted:#51607a;--line:#d3dcea;--cyan:#0b7285;background:#f3f6fb!important;color:#152033}.pg-light .program-card,.pg-light .panel{background:#fff}.pg-light .symbol{background:#e4eef7}.pg-light .topbar,.pg-light .footer{border-color:#0000001a}#visualPanel.pg-light .v-bar,.pg-light .v-panel{--text:#edf3fb;--cyan:#7de3f4;color:#edf3fb}.pg-light .v-add{color:#152033!important}</style>');
 function ytId(u){const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);return m?m[1]:''}
 function blockHtml(b,previews={}){if(b.type==='text')return `<div style="white-space:pre-wrap;line-height:1.9;text-align:${b.align==='center'?'center':'left'}">${escapeHtml(b.text||'')}</div>`;if(b.type==='image'){const src=previews[b.src]||safeImg(b.src);return src?`<img src="${escapeHtml(src)}" alt="" style="display:block;max-width:100%;margin:auto;border-radius:18px">`:''}if(b.type==='youtube'){const id=ytId(b.url);return id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}${b.autoplay?`?autoplay=1&mute=1&loop=1&playlist=${id}&playsinline=1`:''}" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="display:block;width:100%;max-width:800px;aspect-ratio:16/9;border:0;border-radius:18px;margin:auto"></iframe>`:''}return ''}
@@ -78,7 +84,7 @@ function applyPage(root,data,previews={}){const page=data.page||{},texts=page.te
   applyBackground(target,style,previews);target.style.color=okColor(style.text);
   const size=(sel,v,min,max)=>root.querySelectorAll(sel).forEach(el=>{const n=Number(v);el.style.fontSize=n>=min&&n<=max?(sel==='.hero h1'?`min(${n}px,11vw)`:`${n}px`):''});
   size('.hero h1',style.titleSize,24,120);size('.hero p, .page-block',style.textSize,11,28);
-  root.querySelectorAll('.page-block,.page-bg').forEach(x=>x.remove());
+  root.querySelectorAll('.page-block,.page-bg').forEach(x=>x.remove());wallPhoto(root,style,previews);
   const programs=root.querySelector('.cards')?.closest('section');if(!programs)return;
   const main=programs.parentNode,els={hero:main.querySelector('.hero'),programs};
   (page.blocks||[]).forEach((b,i)=>{const el=document.createElement('section');el.className='page-block';el.dataset.block=i;el.style.margin='36px 0';el.innerHTML=blockHtml(b,previews);const n=Number(style.textSize);if(n>=11&&n<=28)el.style.fontSize=n+'px';els[b.id||'b'+i]=el;if(b.type==='image'&&(b.mode==='background'||b.mode==='pip'))imageMode(root,el,b,previews);else if(b.pos)floatAt(el,b.pos)});
