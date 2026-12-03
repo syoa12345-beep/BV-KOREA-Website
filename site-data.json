@@ -122,17 +122,6 @@
           "id": "psupdateimg",
           "type": "image",
           "src": "assets/programs/bv-panseo-update.png"
-        },
-        {
-          "id": "pstitle",
-          "type": "text",
-          "text": "업그레이드 영상",
-          "align": "center"
-        },
-        {
-          "id": "psvideo2",
-          "type": "youtube",
-          "url": "https://youtu.be/iqAbbKzDybw"
         }
       ],
       "repository": "",
@@ -146,7 +135,13 @@
         "여러 모니터: 전체를 하나로 쓰거나 원하는 모니터만 선택",
         "편한 조작: 옮길 수 있는 상단바, 트레이 아이콘, 단축키"
       ],
-      "videoTitle": "설치·사용 영상"
+      "videoTitle": "설치·사용 영상",
+      "moreVideos": [
+        {
+          "title": "업그레이드 영상",
+          "url": "https://youtu.be/iqAbbKzDybw"
+        }
+      ]
     },
     "bv-player-apk": {
       "name": "BV Player APK(스마트폰용)",

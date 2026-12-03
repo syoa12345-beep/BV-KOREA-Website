@@ -241,3 +241,18 @@ renderDetail=function(data,id){baseRenderDetailHighlight(data,id);document.query
 /* 상세 페이지: 첫 페이지로 돌아가는 버튼, 안내 문구 단어 단위 줄바꿈 */
 if(document.querySelector('.footer a[href="index.html"]')){const top=document.querySelector('.topbar');if(top)top.insertAdjacentHTML('afterend','<div class="wrap" style="margin-top:12px"><a href="index.html" style="display:inline-block;padding:8px 16px;border-radius:999px;background:#2563eb;color:#fff;font-size:14px;font-weight:800;text-decoration:none">← BV KOREA 첫 페이지</a></div>')}
 document.head.insertAdjacentHTML('beforeend','<style>[data-notice],[data-highlight]{word-break:keep-all}</style>');
+
+/* 상세 페이지: 넓은 화면에서는 옆으로 펼치기 */
+if(document.querySelector('.footer a[href="index.html"]'))document.head.insertAdjacentHTML('beforeend','<style>@media(min-width:900px){.wrap{width:min(1400px,calc(100% - 64px))}.detail-grid{max-width:none!important}.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:stretch}.flow>h2,.flow>.flow-note{grid-column:1/-1}.flow>.flow-arrow,.flow>div:not([class]){display:none}.flow>.flow-step{margin:0}}</style>');
+
+/* 상세 페이지: 유튜브는 작은 썸네일, 누르면 새 창에서 재생 */
+function ytCard(id,title){return `<div style="width:min(300px,100%)">${title?`<h3 style="text-align:center;margin:0 0 8px">${escapeHtml(title)}</h3>`:''}<a class="ytc" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="${escapeHtml(title||'설명 영상')} 새 창에서 재생"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></a></div>`}
+if(document.querySelector('.footer a[href="index.html"]')){
+  document.head.insertAdjacentHTML('beforeend','<style>.ytc{display:block;position:relative;max-width:300px;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid #253247}.ytc img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.ytc span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:38px;border-radius:10px;background:#e62117;color:#fff;font-size:18px;line-height:38px;text-align:center}</style>');
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.ytc');if(!a)return;const w=window.open(a.href,'bvvideo','width=960,height=620');if(w){w.opener=null;e.preventDefault()}});
+  const baseRenderDetailYt=renderDetail;
+  renderDetail=function(data,id){baseRenderDetailYt(data,id);const p=data?.programs?.[id];
+    const box=document.querySelector('[data-video]');
+    if(box&&p){const list=[{title:p.videoTitle,url:p.youtube},...(p.moreVideos||[])].filter(v=>ytId(v.url));box.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;gap:24px;margin:0 auto 36px';box.innerHTML=list.map(v=>ytCard(ytId(v.url),v.title)).join('')}
+    document.querySelectorAll('.page-block:not(.page-pip):not(.page-isbg) iframe[src*="youtube-nocookie.com/embed/"]').forEach(f=>{const m=f.src.match(/embed\/([\w-]{11})/);if(m&&!f.src.includes('autoplay=1')){const t=document.createElement('div');t.style.cssText='display:flex;justify-content:center';t.innerHTML=ytCard(m[1],'');f.replaceWith(t)}})};
+}
