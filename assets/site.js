@@ -185,3 +185,19 @@ renderHome=function(data){baseRenderHome2(data);if(!data)return;const cards=[...
     if(v&&v.lock){el.href='#';el.onclick=e=>{e.preventDefault();openLockDialog(v)}}else if(v){el.href=safeUrl(v.url);el.target='_blank';el.rel='noopener'}
     old.replaceWith(el)});
   applyPage(document,data)};
+
+// 배경음: { src:'assets/music/…', auto:true|false }. 자동 재생이 막히면 화면을 처음 누를 때 시작합니다
+function musicPlayer(m){const src=m&&/^assets\/music\/[\w.-]+$/.test(m.src||'')?m.src:'',old=document.querySelector('[data-music]');
+  if(old&&old.dataset.music===src+'|'+!!m?.auto)return;if(old){old.stopWaiting?.();old.querySelector('audio').pause();old.remove()}if(!src)return;
+  const wrap=document.createElement('div');wrap.dataset.music=src+'|'+!!m.auto;wrap.style.cssText='position:fixed;left:14px;bottom:14px;z-index:40';
+  wrap.innerHTML='<audio loop preload="none"></audio><button type="button" style="padding:11px 16px;border:1px solid #7de3f4;border-radius:99px;background:#101622e6;color:#edf3fb;font:700 13px inherit;cursor:pointer"></button>';
+  const audio=wrap.querySelector('audio'),btn=wrap.querySelector('button');audio.dataset.path=src;audio.src=src;audio.volume=.6;
+  const label=()=>btn.textContent=audio.paused?'🎵 음악 듣기':'⏸ 음악 끄기';audio.onplay=audio.onpause=label;label();
+  const first=e=>{if(wrap.contains(e.target))return;stop();audio.play().catch(()=>{})},stop=()=>{for(const t of ['pointerdown','keydown'])removeEventListener(t,first,true)};wrap.stopWaiting=stop;
+  btn.onclick=()=>{stop();if(audio.paused)audio.play().catch(()=>btn.textContent='음악을 재생할 수 없습니다');else audio.pause()};
+  document.body.appendChild(wrap);
+  if(m.auto)audio.play().catch(()=>{for(const t of ['pointerdown','keydown'])addEventListener(t,first,true)})}
+const baseRenderHomeMusic=renderHome;
+renderHome=function(data){baseRenderHomeMusic(data);if(data)musicPlayer(data.page?.music)};
+const baseRenderDetailMusic=renderDetail;
+renderDetail=function(data,id){baseRenderDetailMusic(data,id);const p=data?.programs?.[id];musicPlayer(p&&p.visible!==false?p.music:null)};
