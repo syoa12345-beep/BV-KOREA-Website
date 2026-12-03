@@ -251,7 +251,7 @@ function blankPanel(p){
   const panel=document.createElement('div');panel.className='v-panel';
   panel.style.cssText='position:fixed;right:14px;top:86px;z-index:60;width:230px;max-width:calc(100% - 28px);padding:14px;border:1px solid #7de3f4;border-radius:16px;background:#101622;color:#edf3fb;font-size:13px;display:grid;gap:7px;max-height:calc(100% - 200px);overflow:auto';
   const words=b.type==='text'||b.type==='download',btn=(a,t)=>`<button type="button" class="pill pill-btn" data-a="${a}">${t}</button>`,row=(k,t,def)=>`<label style="display:flex;justify-content:space-between;align-items:center">${t}<input type="color" data-c="${k}" value="${okColor(b[k])||def}"></label>`;
-  panel.innerHTML=`<b>${{text:'글',image:'사진',youtube:'유튜브 영상',download:'다운로드 버튼'}[b.type]}</b>${words?row('color','글자 색','#edf3fb')+`<label>글자 크기 <input type="range" min="11" max="120" value="${Number(b.size)||16}" data-size style="width:100%"></label>`:''}${row('bg','배경 색','#101622')}${btn('edit',b.type==='download'?'이름·주소 고치기':'내용 고치기')}${btn('front','맨 앞으로')}${btn('back','맨 뒤로')}${btn('copy','복제')}${btn('del','삭제')}${btn('plain','색·크기 처음대로')}${btn('x','닫기')}`;
+  panel.innerHTML=`<b>${{text:'글',image:'사진',youtube:'유튜브 영상',download:'다운로드 버튼',steps:'설치 순서도'}[b.type]}</b>${words?row('color','글자 색','#edf3fb')+`<label>글자 크기 <input type="range" min="11" max="120" value="${Number(b.size)||16}" data-size style="width:100%"></label>`:''}${row('bg','배경 색','#101622')}${btn('edit',b.type==='download'?'이름·주소 고치기':'내용 고치기')}${btn('front','맨 앞으로')}${btn('back','맨 뒤로')}${btn('copy','복제')}${btn('del','삭제')}${btn('plain','색·크기 처음대로')}${btn('x','닫기')}`;
   box.appendChild(panel);
   panel.querySelectorAll('[data-c]').forEach(i=>i.onchange=()=>{b[i.dataset.c]=i.value;changed()});
   const range=panel.querySelector('[data-size]');if(range)range.onchange=()=>{b.size=Number(range.value);changed()};
@@ -316,9 +316,10 @@ async function shrink(f){
 async function putImage(file,prefix){const f=await shrink(file);const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'}[f.type];const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});const path=`assets/programs/${prefix}-${Date.now()}.${ext}`;await api(`/repos/${owner}/${repo}/contents/${path}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`Upload image ${path}`,content:url.split(',')[1]})});previews[path]=url;return path}
 function editBlock(type,index){
   const old=index===undefined?null:page().blocks[index],b=old?{...old}:{type,where:'bottom'};
-  const fields=type==='text'?`<div class="field"><label>글</label><textarea name="text" style="min-height:160px">${esc(b.text||'')}</textarea></div><label class="check"><input type="checkbox" name="center" ${b.align==='center'?'checked':''}> 가운데 정렬</label>`:type==='image'?`<div class="field"><label>사진 ${b.src?'(바꿀 때만 선택)':''}</label><input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><div class="field"><label>넣는 방식</label><select name="mode"><option value="free" ${!old||b.mode==='free'?'selected':''}>원하는 곳에 놓기 (끌어서 이동·크기 조절)</option><option value="normal" ${old&&(b.mode||'normal')==='normal'?'selected':''}>글처럼 한 칸 차지</option><option value="background" ${b.mode==='background'?'selected':''}>화면 배경으로 깔기</option><option value="pip" ${b.mode==='pip'?'selected':''}>한쪽에 띄우기 (PIP)</option></select></div><div class="field"><label>PIP 위치</label><select name="corner">${[['rb','오른쪽 아래'],['lb','왼쪽 아래'],['rt','오른쪽 위'],['lt','왼쪽 위']].map(([v,t])=>`<option value="${v}" ${b.corner===v?'selected':''}>${t}</option>`).join('')}</select></div><div class="field"><label>PIP 크기 (10~60%)</label><input type="range" name="width" min="10" max="60" value="${Number(b.width)||25}"></div><div class="field"><label>배경 진하기 (연하게 ↔ 진하게)</label><input type="range" name="opacity" min="5" max="100" value="${Number(b.opacity)||35}"></div>`:`<div class="field"><label>유튜브 영상 주소</label><input name="url" value="${esc(b.url||'')}" placeholder="https://youtu.be/..."></div><label class="check"><input type="checkbox" name="autoplay" ${b.autoplay?'checked':''}> 들어오면 자동 재생 (소리 끔, 반복)</label>`;
+  const fields=type==='steps'?`<div class="field"><label>제목</label><input name="title" value="${esc(b.title||'')}"></div><div class="field"><label>순서 (한 줄에 한 단계 · "제목 | 설명")</label><textarea name="text" style="min-height:260px">${esc(b.text||'')}</textarea></div><div class="field"><label>아래 참고 글</label><textarea name="note" style="min-height:90px">${esc(b.note||'')}</textarea></div>`:type==='text'?`<div class="field"><label>글</label><textarea name="text" style="min-height:160px">${esc(b.text||'')}</textarea></div><label class="check"><input type="checkbox" name="center" ${b.align==='center'?'checked':''}> 가운데 정렬</label>`:type==='image'?`<div class="field"><label>사진 ${b.src?'(바꿀 때만 선택)':''}</label><input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><div class="field"><label>넣는 방식</label><select name="mode"><option value="free" ${!old||b.mode==='free'?'selected':''}>원하는 곳에 놓기 (끌어서 이동·크기 조절)</option><option value="normal" ${old&&(b.mode||'normal')==='normal'?'selected':''}>글처럼 한 칸 차지</option><option value="background" ${b.mode==='background'?'selected':''}>화면 배경으로 깔기</option><option value="pip" ${b.mode==='pip'?'selected':''}>한쪽에 띄우기 (PIP)</option></select></div><div class="field"><label>PIP 위치</label><select name="corner">${[['rb','오른쪽 아래'],['lb','왼쪽 아래'],['rt','오른쪽 위'],['lt','왼쪽 위']].map(([v,t])=>`<option value="${v}" ${b.corner===v?'selected':''}>${t}</option>`).join('')}</select></div><div class="field"><label>PIP 크기 (10~60%)</label><input type="range" name="width" min="10" max="60" value="${Number(b.width)||25}"></div><div class="field"><label>배경 진하기 (연하게 ↔ 진하게)</label><input type="range" name="opacity" min="5" max="100" value="${Number(b.opacity)||35}"></div>`:`<div class="field"><label>유튜브 영상 주소</label><input name="url" value="${esc(b.url||'')}" placeholder="https://youtu.be/..."></div><label class="check"><input type="checkbox" name="autoplay" ${b.autoplay?'checked':''}> 들어오면 자동 재생 (소리 끔, 반복)</label>`;
   const dlg=modal(`<h2>${old?'고치기':'새 칸 넣기'}</h2>${fields}`,async el=>{
-    if(type==='text'){b.text=el.text.value.trim();if(!b.text)throw Error('글을 입력하세요.');b.align=el.center.checked?'center':'left'}
+    if(type==='steps'){b.text=el.text.value.trim();if(!b.text)throw Error('순서를 한 줄 이상 입력하세요.');b.title=el.title.value.trim();b.note=el.note.value.trim()}
+    else if(type==='text'){b.text=el.text.value.trim();if(!b.text)throw Error('글을 입력하세요.');b.align=el.center.checked?'center':'left'}
     else if(type==='image'){const f=el.file.files[0];if(f)b.src=await putImage(f,'page');if(!b.src)throw Error('사진을 선택하세요.');
       const mode=view?'normal':el.mode.value;if(mode!==(b.mode||'normal')){delete b.pos;if(old&&page().items)delete page().items['block:'+(b.id||'b'+index)]}
       b.mode=mode;b.corner=el.corner.value;
@@ -377,16 +378,18 @@ function pickImage(id){
   file.click();
 }
 // 파일(APK 등)을 홈페이지 저장소에 올리고 받는 주소를 돌려줍니다
-async function putFile(f){if(f.size>50*1024*1024)throw Error(`이 파일은 ${Math.ceil(f.size/1048576)}MB입니다. 50MB 이하만 올릴 수 있습니다.`);if(!f.size)throw Error('빈 파일입니다.');
+async function putFile(f,bytes){if(f.size>50*1024*1024)throw Error(`이 파일은 ${Math.ceil(f.size/1048576)}MB입니다. 50MB 이하만 올릴 수 있습니다.`);if(!f.size)throw Error('빈 파일입니다.');
   const dot=f.name.lastIndexOf('.'),clean=t=>t.replace(/[^A-Za-z0-9_-]+/g,'_').replace(/^_+|_+$/g,''),ext=dot>0?clean(f.name.slice(dot+1)).toLowerCase():'',name=(clean(dot>0?f.name.slice(0,dot):f.name)||'download')+(ext?'.'+ext:'');
-  const content=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});const path=`assets/files/${Date.now()}/${name}`;
-  await api(`/repos/${owner}/${repo}/contents/${path}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`Upload file ${path}`,content})});return new URL(path,location.href).href}
+  const content=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(bytes?new Blob([bytes]):f)});const path=`assets/files/${Date.now()}/${name}${bytes?'.locked':''}`;
+  await api(`/repos/${owner}/${repo}/contents/${path}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`Upload file ${path}`,content})});return bytes?{path,name}:new URL(path,location.href).href}
+// 파일을 암호화해서 올리고 버튼의 lock 정보를 돌려줍니다
+async function putLockedFile(f,pw){const enc=await encryptFile(await f.arrayBuffer(),pw),up=await putFile(f,enc.data);return {file:up.path,name:up.name,s:enc.s,i:enc.i}}
 function editButton(p,index){
   const isNew=index==='new';
   const v=isNew?{type:'link',label:'다운로드',url:'',note:''}:p.versions[Number(index)];
   if(v.type==='file')return alert('직접 업로드한 파일 항목은 아래 프로그램 관리의 "수정"에서 바꿔 주세요.');
   const dlg=document.createElement('dialog');dlg.className='pw-dialog';
-  dlg.innerHTML=`<form class="pw-form"><h2>${isNew?'버튼 추가':'버튼 고치기'}</h2><div class="field"><label>버튼 이름</label><input name="label" value="${esc(v.label)}" required></div><div class="field"><label>버튼 종류</label><select name="action"><option value="download">파일 다운로드</option><option value="open" ${v.action==='open'?'selected':''}>페이지 연결 (사이트 열기)</option></select></div><div class="field"><label>📁 파일 직접 올리기 (APK 등 · 50MB 이하 · 고르면 주소는 비워 두세요)</label><input type="file" name="upload"></div><div class="field"><label>주소</label><input name="url" value="${esc(v.url||'')}" placeholder="${v.lock?'잠긴 주소 (바꿀 때만 입력)':'https://...'}"></div><div class="field"><label>비밀번호 (걸 때만 입력, 8자 이상)</label><input name="pw" type="password" autocomplete="new-password"></div>${v.lock?'<label class="check"><input type="checkbox" name="unlock"> 잠금 지우기 (주소를 다시 입력해야 함)</label>':''}<div class="status danger" role="alert"></div><div class="admin-actions"><button class="btn primary" type="submit">확인</button><button class="btn" type="button" data-cancel>취소</button>${isNew?'':'<button class="btn warn" type="button" data-del>버튼 삭제</button>'}</div></form>`;
+  dlg.innerHTML=`<form class="pw-form"><h2>${isNew?'버튼 추가':'버튼 고치기'}</h2><div class="field"><label>버튼 이름</label><input name="label" value="${esc(v.label)}" required></div><div class="field"><label>버튼 종류</label><select name="action"><option value="download">파일 다운로드</option><option value="open" ${v.action==='open'?'selected':''}>페이지 연결 (사이트 열기)</option></select></div><div class="field"><label>📁 파일 직접 올리기 (APK 등 · 50MB 이하 · 고르면 주소는 비워 두세요)</label><input type="file" name="upload"></div><div class="field"><label>주소</label><input name="url" value="${esc(v.url||'')}" placeholder="${v.lock?'잠긴 주소 (바꿀 때만 입력)':'https://...'}"></div><div class="field"><label>비밀번호 (걸 때만 입력 · 주소는 8자 이상, 직접 올린 파일은 4자 이상)</label><input name="pw" type="password" autocomplete="new-password"></div>${v.lock?'<label class="check"><input type="checkbox" name="unlock"> 잠금 지우기 (주소를 다시 입력해야 함)</label>':''}<div class="status danger" role="alert"></div><div class="admin-actions"><button class="btn primary" type="submit">확인</button><button class="btn" type="button" data-cancel>취소</button>${isNew?'':'<button class="btn warn" type="button" data-del>버튼 삭제</button>'}</div></form>`;
   document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();
   const f=dlg.querySelector('form'),msg=dlg.querySelector('.status');
   dlg.querySelector('[data-cancel]').onclick=()=>dlg.close();
@@ -394,18 +397,20 @@ function editButton(p,index){
   f.onsubmit=async e=>{e.preventDefault();
     const file=f.elements.upload.files[0],pw=f.elements.pw.value,unlock=f.elements.unlock&&f.elements.unlock.checked;let url=f.elements.url.value.trim();
     msg.textContent='';
-    if(file){if(pw)return msg.textContent='직접 올린 파일은 누구나 받을 수 있어 비밀번호를 걸 수 없습니다. 비밀번호 칸을 비워 주세요.';
+    let locked=null;
+    if(file&&v.lock&&!pw&&!unlock)return msg.textContent='잠긴 버튼입니다. 비밀번호를 함께 입력하거나 "잠금 지우기"를 체크하세요.';
+    if(file){if(pw&&pw.length<4)return msg.textContent='비밀번호는 4자 이상으로 입력하세요.';
       const ok=f.querySelector('[type=submit]');ok.disabled=true;ok.textContent='올리는 중…';msg.textContent='파일을 올리는 중입니다. 큰 파일은 1~2분 걸릴 수 있습니다.';
-      try{url=await putFile(file)}catch(err){ok.disabled=false;ok.textContent='확인';return msg.textContent=err.message}
-      f.elements.action.value='download';delete v.lock}
+      try{if(pw)locked=await putLockedFile(file,pw);else url=await putFile(file)}catch(err){ok.disabled=false;ok.textContent='확인';return msg.textContent=err.message}
+      f.elements.action.value='download'}
     if(url&&!isUrl(url))return msg.textContent='주소는 http:// 또는 https:// 로 시작해야 합니다.';
-    if(pw&&pw.length<8)return msg.textContent='비밀번호는 8자 이상으로 입력하세요.';
-    if(pw&&!url)return msg.textContent='비밀번호를 걸려면 주소도 입력하세요.';
-    if(v.lock&&url&&!pw&&!unlock)return msg.textContent='잠긴 버튼입니다. 비밀번호를 함께 입력하거나 "잠금 지우기"를 체크하세요.';
+    if(!file&&pw&&pw.length<8)return msg.textContent='비밀번호는 8자 이상으로 입력하세요.';
+    if(!file&&pw&&!url)return msg.textContent='비밀번호를 걸려면 주소도 입력하세요.';
+    if(!file&&v.lock&&url&&!pw&&!unlock)return msg.textContent='잠긴 버튼입니다. 비밀번호를 함께 입력하거나 "잠금 지우기"를 체크하세요.';
     const next={...v,label:f.elements.label.value.trim()||'다운로드'};
     if(f.elements.action.value==='open')next.action='open';else delete next.action;
-    if(pw){next.lock=await lockUrl(url,pw);next.url=''}else if(unlock){delete next.lock;next.url=url}else if(!v.lock)next.url=url;
-    if(file&&/준비 중/.test(next.note||''))next.note='';
+    if(locked){next.lock=locked;next.url=''}else if(file){delete next.lock;next.url=url}else if(pw){next.lock=await lockUrl(url,pw);next.url=''}else if(unlock){delete next.lock;next.url=url}else if(!v.lock)next.url=url;
+    if(file&&/준비 중|비밀번호/.test(next.note||''))next.note='';if(locked)next.note=next.note||'다운로드 비밀번호가 필요합니다.';
     if(isNew)p.versions.push(next);else p.versions[Number(index)]=next;
     dlg.close();changed();if(file)status('파일을 올렸습니다. 아래 「저장」을 눌러야 버튼에 연결됩니다. 받기는 몇 분 뒤부터 됩니다.')};
   dlg.showModal();
