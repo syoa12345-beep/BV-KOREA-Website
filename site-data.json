@@ -93,6 +93,12 @@
       "youtube": "https://youtu.be/DtuwcS3c3mc",
       "blocks": [
         {
+          "id": "psupdate",
+          "type": "text",
+          "text": "🔄 업데이트 방법\n설정창 맨 아래 '업데이트' 글씨를 누르면 자동으로 다운로드·설치됩니다.",
+          "align": "center"
+        },
+        {
           "id": "pstitle",
           "type": "text",
           "text": "업그레이드 영상",
