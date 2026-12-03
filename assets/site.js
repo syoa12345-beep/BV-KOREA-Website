@@ -72,7 +72,7 @@ function applyPage(root,data,previews={}){const page=data.page||{},texts=page.te
   const main=programs.parentNode,els={hero:main.querySelector('.hero'),programs};
   (page.blocks||[]).forEach((b,i)=>{const el=document.createElement('section');el.className='page-block';el.dataset.block=i;el.style.margin='36px 0';el.innerHTML=blockHtml(b,previews);const n=Number(style.textSize);if(n>=11&&n<=28)el.style.fontSize=n+'px';els[b.id||'b'+i]=el;if(b.type==='image'&&(b.mode==='background'||b.mode==='pip'))imageMode(root,el,b,previews);else if(b.pos)floatAt(el,b.pos)});
   pageOrder(page).forEach(id=>{const el=els[id];if(el){el.dataset.sec=id;main.appendChild(el)}});
-  applyItems(root,data);
+  applyCards(root,style);applyItems(root,data);
 }
 // 자유 배치: 넓은 화면에서는 지정한 자리에, 좁은 화면(스마트폰)에서는 순서대로 표시
 function floatAt(el,pos){const num=(v,min,max)=>Math.min(max,Math.max(min,Number(v)||0));el.classList.add('page-float');el.style.setProperty('--x',num(pos.x,0,90)+'%');el.style.setProperty('--y',num(pos.y,0,20000)+'px');el.style.setProperty('--w',num(pos.w,10,100)+'%')}
@@ -100,6 +100,10 @@ function imageMode(root,el,b,previews){const num=(v,min,max,d)=>{const n=Number(
   if(b.mode==='background'){el.classList.add('page-isbg');el.innerHTML='';if(!src)return;const bg=document.createElement('div');bg.className='page-bg';bg.style.cssText=`position:fixed;inset:0;z-index:-1;pointer-events:none;background:center/cover no-repeat;opacity:${num(b.opacity,5,100,35)/100}`;bg.style.backgroundImage=`url("${src.replace(/["\\]/g,'')}")`;(root===document?document.body:root).prepend(bg);return}
   el.classList.add('page-pip','pip-'+(['lt','rt','lb','rb'].includes(b.corner)?b.corner:'rb'));el.style.width=num(b.width,10,60,25)+'%'}
 document.head.insertAdjacentHTML('beforeend','<style>.page-block.page-pip,.page-block.page-pip.pg-moved{position:fixed;z-index:20;min-width:110px;max-width:60vw}.page-block.page-pip img{width:100%}.pip-lt{left:14px;top:90px}.pip-rt{right:14px;top:90px}.pip-lb{left:14px;bottom:14px}.pip-rb{right:14px;bottom:14px}#visualPanel .pip-lb,#visualPanel .pip-rb{bottom:90px}@media(max-width:899px){.page-block.page-pip{max-width:40vw}}</style>');
+// 카드 전체 크기와 정렬 (PC 화면)
+function applyCards(root,style){const grid=root.querySelector('.cards');if(!grid)return;const n=Number(style.cardSize),size=n>=60&&n<=140?n:100,align={left:'start',center:'center',right:'end'}[style.cardAlign];
+  grid.classList.toggle('pg-cards',size!==100||!!align);grid.style.setProperty('--cs',size/100);grid.style.setProperty('--cj',align||'start')}
+document.head.insertAdjacentHTML('beforeend','<style>@media(min-width:900px){.cards.pg-cards{grid-template-columns:repeat(auto-fit,minmax(0,calc(360px * var(--cs))));justify-content:var(--cj)}.cards.pg-cards>.program-card{zoom:var(--cs)}}</style>');
 // 화면 위에서 아래로 놓이는 순서: 'hero'(큰 제목), 'programs'(목록), 추가한 칸들
 function pageOrder(page){const blocks=page.blocks||[],ids=blocks.map((b,i)=>b.id||'b'+i);
   let order=(page.order||[]).filter(x=>x==='hero'||x==='programs'||ids.includes(x));
