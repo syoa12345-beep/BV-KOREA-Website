@@ -91,6 +91,7 @@
         }
       ],
       "youtube": "https://youtu.be/DtuwcS3c3mc",
+      "blocks": [{"id": "pstitle", "type": "text", "text": "추가 기능 설명 영상", "align": "center"}, {"id": "psvideo2", "type": "youtube", "url": "https://youtu.be/iqAbbKzDybw"}],
       "repository": "",
       "features": [
         "주요 기능 소개",
