@@ -105,5 +105,27 @@
         "사용법 영상 연결"
       ]
     }
+  },
+  "page": {
+    "texts": {},
+    "blocks": [
+      {
+        "type": "image",
+        "where": "bottom",
+        "src": "assets/programs/page-1796267186617.webp",
+        "mode": "free",
+        "corner": "rb",
+        "pos": {
+          "x": 57.1,
+          "y": 69,
+          "w": 43
+        },
+        "width": 25,
+        "opacity": 35,
+        "id": "bmx6z3t1y"
+      }
+    ],
+    "style": {},
+    "items": {}
   }
 }
