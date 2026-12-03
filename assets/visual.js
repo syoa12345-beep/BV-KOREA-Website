@@ -163,14 +163,14 @@ async function putImage(file,prefix){const f=await shrink(file);const ext={'imag
 function editBlock(type,index){
   const old=index===undefined?null:page().blocks[index],b=old?{...old}:{type,where:'bottom'};
   const fields=type==='text'?`<div class="field"><label>글</label><textarea name="text" style="min-height:160px">${esc(b.text||'')}</textarea></div><label class="check"><input type="checkbox" name="center" ${b.align==='center'?'checked':''}> 가운데 정렬</label>`:type==='image'?`<div class="field"><label>사진 ${b.src?'(바꿀 때만 선택)':''}</label><input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><div class="field"><label>넣는 방식</label><select name="mode"><option value="free" ${!old||b.mode==='free'?'selected':''}>원하는 곳에 놓기 (끌어서 이동·크기 조절)</option><option value="normal" ${old&&(b.mode||'normal')==='normal'?'selected':''}>글처럼 한 칸 차지</option><option value="background" ${b.mode==='background'?'selected':''}>화면 배경으로 깔기</option><option value="pip" ${b.mode==='pip'?'selected':''}>한쪽에 띄우기 (PIP)</option></select></div><div class="field"><label>PIP 위치</label><select name="corner">${[['rb','오른쪽 아래'],['lb','왼쪽 아래'],['rt','오른쪽 위'],['lt','왼쪽 위']].map(([v,t])=>`<option value="${v}" ${b.corner===v?'selected':''}>${t}</option>`).join('')}</select></div><div class="field"><label>PIP 크기 (10~60%)</label><input type="range" name="width" min="10" max="60" value="${Number(b.width)||25}"></div><div class="field"><label>배경 진하기 (연하게 ↔ 진하게)</label><input type="range" name="opacity" min="5" max="100" value="${Number(b.opacity)||35}"></div>`:`<div class="field"><label>유튜브 영상 주소</label><input name="url" value="${esc(b.url||'')}" placeholder="https://youtu.be/..."></div><label class="check"><input type="checkbox" name="autoplay" ${b.autoplay?'checked':''}> 들어오면 자동 재생 (소리 끔, 반복)</label>`;
-  modal(`<h2>${old?'고치기':'새 칸 넣기'}</h2>${fields}${old?'':'<div class="field"><label>넣을 위치</label><select name="where"><option value="bottom">프로그램 아래</option><option value="top">프로그램 위</option></select></div>'}`,async el=>{
+  modal(`<h2>${old?'고치기':'새 칸 넣기'}</h2>${fields}`,async el=>{
     if(type==='text'){b.text=el.text.value.trim();if(!b.text)throw Error('글을 입력하세요.');b.align=el.center.checked?'center':'left'}
     else if(type==='image'){const f=el.file.files[0];if(f)b.src=await putImage(f,'page');if(!b.src)throw Error('사진을 선택하세요.');
       const mode=el.mode.value;if(mode!==(b.mode||'normal')){delete b.pos;if(old&&page().items)delete page().items['block:'+(b.id||'b'+index)]}
       b.mode=mode;b.corner=el.corner.value;
       if(mode==='free'&&!b.pos)b.pos={...spot(),w:30};b.width=Number(el.width.value);b.opacity=Number(el.opacity.value)}
     else{b.url=el.url.value.trim();if(!ytId(b.url))throw Error('영상 하나의 주소를 넣어 주세요. (채널 주소는 안 됩니다)');b.autoplay=el.autoplay.checked}
-    if(old)page().blocks[index]=b;else{b.where=el.where.value;b.id='b'+Date.now().toString(36);if(type!=='image'){b.mode='free';b.pos={...spot(),w:type==='text'?35:40}}page().blocks.push(b)}});
+    if(old)page().blocks[index]=b;else{b.where='bottom';b.id='b'+Date.now().toString(36);if(type!=='image'){b.mode='free';b.pos={...spot(),w:type==='text'?35:40}}page().blocks.push(b)}});
 }
 function editStyle(){
   const st=page().style;
