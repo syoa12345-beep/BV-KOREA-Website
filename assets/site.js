@@ -186,21 +186,31 @@ renderHome=function(data){baseRenderHome2(data);if(!data)return;const cards=[...
     old.replaceWith(el)});
   applyPage(document,data)};
 
-// 배경음: { src:'assets/music/…', auto:true|false }. 자동 재생이 막히면 화면을 처음 누를 때 시작합니다
-function musicPlayer(m){const src=m&&/^assets\/music\/[\w.-]+$/.test(m.src||'')?m.src:'',old=document.querySelector('[data-music]');
-  if(old&&old.dataset.music===src+'|'+!!m?.auto)return;if(old){old.stopWaiting?.();old.querySelector('audio').pause();old.remove()}if(!src)return;
-  const wrap=document.createElement('div');wrap.dataset.music=src+'|'+!!m.auto;wrap.style.cssText='position:fixed;left:14px;bottom:14px;z-index:40';
-  wrap.innerHTML='<audio loop preload="none"></audio><button type="button" style="padding:11px 16px;border:1px solid #7de3f4;border-radius:99px;background:#101622e6;color:#edf3fb;font:700 13px inherit;cursor:pointer"></button>';
-  const audio=wrap.querySelector('audio'),btn=wrap.querySelector('button');audio.dataset.path=src;audio.src=src;audio.volume=.6;
+// 배경음: { list:[{src,title}], auto, all }. 위에서부터 차례로 재생하고 끝나면 처음부터. 자동 재생이 막히면 화면을 처음 누를 때 시작
+const songList=m=>((m&&(m.list||(m.src?[{src:m.src}]:[])))||[]).filter(x=>x&&/^assets\/music\/[\w.-]+$/.test(x.src||''));
+const isPreview=()=>/[?&]preview=/.test(location.search);
+function musicPlayer(m){const list=songList(m),old=document.querySelector('[data-music]'),key=list.length?JSON.stringify([list,!!m.auto]):'';
+  if(old&&old.dataset.music===key)return;if(old){old.stopWaiting?.();old.querySelector('audio').pause();old.remove()}if(!list.length)return;
+  const wrap=document.createElement('div');wrap.dataset.music=key;wrap.style.cssText='position:fixed;left:14px;bottom:14px;z-index:40;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:calc(100% - 28px);padding:6px 10px 6px 6px;border:1px solid #7de3f4;border-radius:99px;background:#101622eb;color:#edf3fb;font-size:12px';
+  const css='padding:8px 12px;border:0;border-radius:99px;background:#1f2c40;color:#edf3fb;font:700 13px inherit;cursor:pointer';
+  wrap.innerHTML=`<audio preload="none"></audio><button type="button" data-play style="${css}"></button>${list.length>1?`<button type="button" data-next aria-label="다음 곡" title="다음 곡" style="${css}">⏭</button>`:''}<span data-title style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><input type="range" min="0" max="100" aria-label="소리 크기" title="소리 크기" style="width:70px">`;
+  const audio=wrap.querySelector('audio'),btn=wrap.querySelector('[data-play]'),vol=wrap.querySelector('input');
+  let keep=null;try{const k=JSON.parse(sessionStorage.getItem('bvMusic'));if(k&&!isPreview())keep=k}catch(_){}
+  let at=keep?list.findIndex(x=>x.src===keep.src):-1;const resume=at>=0;if(!resume)at=0;
+  const load=i=>{at=(i+list.length)%list.length;audio.dataset.path=list[at].src;audio.src=list[at].src;wrap.querySelector('[data-title]').textContent=list[at].title||''};
+  const volume=Number.isFinite(keep?.volume)?Math.min(1,Math.max(0,keep.volume)):.6;audio.volume=volume;vol.value=Math.round(volume*100);vol.oninput=()=>audio.volume=vol.value/100;
+  audio.loop=list.length===1;load(at);
   const label=()=>btn.textContent=audio.paused?'🎵 음악 듣기':'⏸ 음악 끄기';audio.onplay=()=>{wrap.wanted=true;label()};audio.onpause=label;label();
-  const first=e=>{if(wrap.contains(e.target))return;stop();audio.play().catch(()=>{})},stop=()=>{for(const t of ['pointerdown','keydown'])removeEventListener(t,first,true)};wrap.stopWaiting=stop;
+  const play=()=>audio.play().catch(()=>{});
+  audio.onended=()=>{load(at+1);play()};
+  const first=e=>{if(wrap.contains(e.target))return;stop();play()},stop=()=>{for(const t of ['pointerdown','keydown'])removeEventListener(t,first,true)};wrap.stopWaiting=stop;
   btn.onclick=()=>{stop();if(audio.paused)audio.play().catch(()=>btn.textContent='음악을 재생할 수 없습니다');else{wrap.wanted=false;audio.pause()}};
+  const next=wrap.querySelector('[data-next]');if(next)next.onclick=()=>{stop();load(at+1);play()};
   document.body.appendChild(wrap);
-  let keep=null;try{const k=JSON.parse(sessionStorage.getItem('bvMusic'));if(k&&k.src===src&&!/[?&]preview=/.test(location.search))keep=k}catch(_){}
-  if(keep){audio.preload='metadata';audio.addEventListener('loadedmetadata',()=>{if(keep.time<audio.duration)audio.currentTime=keep.time},{once:true});audio.load()}
-  wrap.wanted=keep?keep.playing:!!m.auto;
+  if(resume){audio.preload='metadata';audio.addEventListener('loadedmetadata',()=>{if(keep.time<audio.duration)audio.currentTime=keep.time},{once:true});audio.load()}
+  wrap.wanted=resume?!!keep.playing:!!m.auto;
   if(wrap.wanted)audio.play().catch(()=>{for(const t of ['pointerdown','keydown'])addEventListener(t,first,true)})}
-addEventListener('pagehide',()=>{const a=document.querySelector('[data-music] audio');if(!a||/[?&]preview=/.test(location.search))return;try{sessionStorage.setItem('bvMusic',JSON.stringify({src:a.dataset.path,time:a.currentTime,playing:!!a.closest('[data-music]').wanted}))}catch(_){}});
+addEventListener('pagehide',()=>{const w=document.querySelector('[data-music]'),a=w?.querySelector('audio');if(!a||isPreview())return;try{sessionStorage.setItem('bvMusic',JSON.stringify({src:a.dataset.path,time:a.currentTime,playing:!!w.wanted,volume:a.volume}))}catch(_){}});
 const baseRenderHomeMusic=renderHome;
 renderHome=function(data){baseRenderHomeMusic(data);if(data)musicPlayer(data.page?.music)};
 const baseRenderDetailMusic=renderDetail;

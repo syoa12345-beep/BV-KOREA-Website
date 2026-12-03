@@ -172,14 +172,29 @@ async function putMusic(f){const ext=(f.name.match(/\.([a-z0-9]{2,5})$/i)||[])[1
   // 인터넷 브라우저가 실제로 재생할 수 있는지 먼저 확인
   const test=URL.createObjectURL(f),can=await new Promise(ok=>{const a=new Audio();a.onloadedmetadata=()=>ok(true);a.onerror=()=>ok(false);setTimeout(()=>ok(true),8000);a.src=test});URL.revokeObjectURL(test);
   if(!can)throw Error(`이 파일(.${ext})은 인터넷 브라우저에서 소리가 나지 않습니다. MP3로 바꿔서 올려 주세요.`);
-  const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});const path=`assets/music/bgm-${Date.now()}.${ext.toLowerCase()}`;await api(`/repos/${owner}/${repo}/contents/${path}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`Upload music ${path}`,content:url.split(',')[1]})});previews[path]=url;return path}
+  const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});const path=`assets/music/bgm-${Date.now()}-${Math.random().toString(36).slice(2,6)}.${ext.toLowerCase()}`;await api(`/repos/${owner}/${repo}/contents/${path}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`Upload music ${path}`,content:url.split(',')[1]})});previews[path]=url;return path}
 function editMusic(){
   const home=()=>data.page||(data.page={}),prog=()=>view?data.programs[view]:null,shared=home().music?.all?home().music:null,m=(prog()?prog().music||shared:home().music)||{};
-  modal(`<h2>${view?'이 상세 페이지':'첫 화면'} 배경음</h2><div class="field"><label>음원 파일 (25MB 이하) ${m.src?'· 바꿀 때만 선택':''}</label><input type="file" name="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac,.wma,.aif,.aiff,.amr"></div><div class="field"><label>재생 방법</label><select name="how"><option value="click">「음악 듣기」를 눌러야 재생</option><option value="auto" ${m.auto?'selected':''}>들어오면 자동 재생</option></select></div><label class="check"><input type="checkbox" name="all" ${m.all?'checked':''}> 모든 페이지에 이 곡 사용 (페이지마다 따로 넣은 곡은 빠집니다)</label><p class="admin-note">휴대폰과 대부분의 브라우저는 소리 자동 재생을 막습니다. 그때는 방문자가 화면을 처음 누르는 순간 시작됩니다. 올린 음원은 누구나 받을 수 있으니 써도 되는 곡만 올려 주세요.</p>${m.src?'<label class="check"><input type="checkbox" name="remove"> 배경음 빼기</label>':''}`,async el=>{
-    if(el.remove&&el.remove.nodeType&&el.remove.checked){if(prog()&&prog().music)delete prog().music;else delete home().music;return}
-    const f=el.file.files[0],src=f?await putMusic(f):m.src;if(!src)throw Error('음원 파일을 선택하세요.');const next={src,auto:el.how.value==='auto'};
+  const songs=songList(m).map(x=>({...x}));let uploading=Promise.resolve(),failed=[];
+  const dlg=modal(`<h2>${view?'이 상세 페이지':'첫 화면'} 배경음</h2><div data-songs style="display:grid;gap:8px;margin-bottom:10px"></div><div class="field"><label>곡 추가 (여러 개를 한 번에 골라도 됩니다 · 한 곡 25MB 이하)</label><input type="file" data-add-songs multiple accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac,.wma,.aif,.aiff,.amr"></div><div data-note role="status" class="status"></div><div class="field"><label>재생 방법</label><select name="how"><option value="click">「음악 듣기」를 눌러야 재생</option><option value="auto" ${m.auto?'selected':''}>들어오면 자동 재생</option></select></div><label class="check"><input type="checkbox" name="all" ${m.all?'checked':''}> 모든 페이지에 이 목록 사용 (페이지마다 따로 넣은 곡은 빠집니다)</label><p class="admin-note">위에서부터 차례로 나오고, 끝나면 처음부터 반복합니다. 휴대폰과 대부분의 브라우저는 소리 자동 재생을 막습니다. 그때는 방문자가 화면을 처음 누를 때 시작됩니다. 올린 음원은 누구나 받을 수 있습니다.</p>`,async el=>{
+    await uploading;
+    if(failed.length){const t=failed.join(' / ');failed=[];throw Error(t+' (한 번 더 「확인」을 누르면 올라간 곡만 저장합니다.)')}
+    if(!songs.length){if(prog()&&prog().music)delete prog().music;else delete home().music;return}
+    const next={list:songs.map(x=>({...x})),auto:el.how.value==='auto'};
     if(el.all.checked){home().music={...next,all:true};for(const p of Object.values(data.programs))delete p.music}
-    else if(prog())prog().music=next;else home().music=next})}
+    else if(prog())prog().music=next;else home().music=next});
+  const listBox=dlg.querySelector('[data-songs]'),note=dlg.querySelector('[data-note]');
+  const draw=()=>{listBox.innerHTML=songs.length?'':'<p class="admin-note">아직 곡이 없습니다. 아래에서 골라 주세요.</p>';
+    songs.forEach((x,i)=>{const row=document.createElement('div');row.dataset.song=i;row.style.cssText='display:flex;gap:6px;align-items:center';
+      row.innerHTML=`<b>${i+1}</b><input aria-label="곡 제목" placeholder="곡 제목" style="flex:1;min-width:0;padding:8px">${[['up','▲'],['down','▼'],['del','✕']].map(([a,t])=>`<button type="button" class="pill pill-btn" data-s="${a}">${t}</button>`).join('')}`;
+      const title=row.querySelector('input');title.value=x.title||'';title.oninput=()=>x.title=title.value;
+      row.querySelectorAll('[data-s]').forEach(btn=>btn.onclick=()=>{const a=btn.dataset.s,j=i+(a==='up'?-1:1);if(a==='del')songs.splice(i,1);else if(j>=0&&j<songs.length)[songs[i],songs[j]]=[songs[j],songs[i]];draw()});
+      listBox.appendChild(row)})};
+  draw();
+  const picker=dlg.querySelector('[data-add-songs]');picker.onchange=()=>{const files=[...picker.files];picker.disabled=true;failed=[];
+    uploading=(async()=>{for(const [i,f] of files.entries()){note.textContent=`올리는 중… ${i+1}/${files.length} ${f.name} (큰 곡은 1분쯤 걸릴 수 있습니다)`;try{songs.push({src:await putMusic(f),title:f.name.replace(/\.[^.]+$/,'')});draw()}catch(e){failed.push(`${f.name}: ${e.message}`)}}
+      picker.disabled=false;picker.value='';note.textContent=failed.length?failed.join(' / '):'올렸습니다. 「확인」을 누른 뒤 「저장」하세요.'})()};
+}
 
 // ---- 빈 바탕 상세 페이지 ----
 const newId=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -284,7 +299,7 @@ function showPanel(){
   panel.querySelector('[data-reset]').onclick=()=>{delete page().items[key];if(key.startsWith('block:'))delete page().blocks[Number(el.dataset.block)].pos;changed()};
   panel.querySelector('[data-x]').onclick=()=>{selected='';showPanel()};
 }
-function modal(html,onOk){const dlg=document.createElement('dialog');dlg.className='pw-dialog';dlg.innerHTML=`<form class="pw-form">${html}<div class="status danger" role="alert"></div><div class="admin-actions"><button class="btn primary" type="submit">확인</button><button class="btn" type="button" data-cancel>취소</button></div></form>`;document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();const f=dlg.querySelector('form'),msg=dlg.querySelector('.status');dlg.querySelector('[data-cancel]').onclick=()=>dlg.close();f.onsubmit=async e=>{e.preventDefault();const ok=f.querySelector('[type=submit]');ok.disabled=true;try{await onOk(f.elements);dlg.close();changed()}catch(err){msg.textContent=err.message;ok.disabled=false}};dlg.showModal();return dlg}
+function modal(html,onOk){const dlg=document.createElement('dialog');dlg.className='pw-dialog';dlg.innerHTML=`<form class="pw-form">${html}<div class="status danger" role="alert"></div><div class="admin-actions"><button class="btn primary" type="submit">확인</button><button class="btn" type="button" data-cancel>취소</button></div></form>`;document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();const f=dlg.querySelector('form'),msg=dlg.querySelector('.status');dlg.querySelector('[data-cancel]').onclick=()=>dlg.close();f.onsubmit=async e=>{e.preventDefault();const ok=f.querySelector('[type=submit]');ok.disabled=true;ok.textContent='처리 중…';msg.textContent='';try{await onOk(f.elements);dlg.close();changed()}catch(err){msg.textContent=err.message;ok.disabled=false;ok.textContent='확인'}};dlg.showModal();return dlg}
 // 큰 사진은 자동으로 줄여서 올립니다 (투명 배경 유지)
 async function shrink(f){
   if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type))throw Error('PNG, JPG, WEBP, GIF 그림만 올릴 수 있습니다.');
