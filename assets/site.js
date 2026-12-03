@@ -125,3 +125,13 @@ const baseRenderDetail2=renderDetail;
 renderDetail=function(data,id){baseRenderDetail2(data,id);const p=data?.programs?.[id],grid=document.querySelector('.detail-grid');document.querySelector('[data-gallery]')?.remove();
   const list=p&&p.visible!==false?(p.gallery||[]).map(safeImg).filter(Boolean):[];if(!list.length||!grid)return;
   const box=document.createElement('section');box.dataset.gallery='';box.style.cssText='display:grid;gap:18px;max-width:920px;margin:0 auto 36px';box.innerHTML=list.map(src=>blockHtml({type:'image',src})).join('');grid.before(box)};
+
+// 상세 페이지가 없는 프로그램(detail:false): 카드에서 바로 첫 번째 버튼 주소로 이동
+const baseRenderHome2=renderHome;
+renderHome=function(data){baseRenderHome2(data);if(!data)return;const cards=[...document.querySelectorAll('#programCards>.program-card')];
+  sortedPrograms(data,false).forEach(([id,p],i)=>{const old=cards[i];if(!old||p.detail!==false)return;const v=(p.versions||[]).find(x=>x.lock||safeUrl(x.url));
+    const el=document.createElement(v?'a':'div');el.className=old.className;el.style.cssText=old.style.cssText;el.innerHTML=old.innerHTML;
+    el.querySelector('.card-bottom').innerHTML=v?`<span>${v.lock?'🔒 ':''}${escapeHtml(v.label)}</span><span class="arrow">↗</span>`:'<span>준비 중</span>';
+    if(v&&v.lock){el.href='#';el.onclick=e=>{e.preventDefault();openLockDialog(v)}}else if(v){el.href=safeUrl(v.url);el.target='_blank';el.rel='noopener'}
+    old.replaceWith(el)});
+  applyPage(document,data)};
