@@ -60,7 +60,3 @@ body[data-page="home"] .wrap{width:min(1760px,calc(100% - 64px))}
 body[data-page="home"] .hero{padding:48px 0 40px}
 body[data-page="home"] .cards{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 }
-/* 넓어져도 위쪽 사진이 프로그램 카드를 덮지 않게 크기 제한 */
-@media(min-width:1300px){
-body[data-page="home"] .page-float:not(.pg-moved){left:auto!important;right:0;top:34px!important;width:min(var(--w),600px)!important}
-}
