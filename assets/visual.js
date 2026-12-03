@@ -1,23 +1,31 @@
 /* 관리자 화면: 홈페이지 모양에서 눌러서 바로 고치기 (admin.html 의 data / setDirty / commit 을 사용) */
 (()=>{
 const previews={};
-const box=document.createElement('section');box.className='admin-panel';box.id='visualPanel';
+const box=document.createElement('div');box.id='visualPanel';box.hidden=true;
 const style=document.createElement('style');
-style.textContent='#visualPanel .program-card [data-edit]{cursor:pointer;outline:1px dashed #4b6284;outline-offset:4px;min-height:1.2em}#visualPanel .v-add{display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;color:#edf3fb;font-family:inherit;width:100%;min-height:120px}#visualPanel .v-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}';
+style.textContent='#visualPanel{position:fixed;inset:0;z-index:50;overflow:auto;background:var(--bg,#080b12);padding-bottom:90px}#visualPanel[hidden]{display:none}#visualPanel [data-edit]{cursor:pointer;outline:1px dashed #4b6284;outline-offset:4px}#visualPanel .v-add{align-items:center;justify-content:center;cursor:pointer;font:inherit;color:#edf3fb;border-style:dashed}#visualPanel .v-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}#visualPanel .v-bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:12px;background:#101622f2;border-top:1px solid #253247}';
 document.head.appendChild(style);
-const status=(t,bad)=>{const s=box.querySelector('#vStatus');s.textContent=t;s.className='status'+(bad?' danger':'')};
+const opener=document.createElement('button');opener.type='button';opener.className='btn primary';opener.id='vOpen';opener.textContent='홈페이지 모양으로 고치기';
+let shown=false,message='',bad=false;
+const status=(t,isBad)=>{message=t;bad=!!isBad;const s=box.querySelector('#vStatus');if(s){s.textContent=t;s.className='status'+(bad?' danger':'')}};
+const close=()=>{box.hidden=true;document.body.style.overflow=''};
+const open=()=>{render();box.hidden=false;document.body.style.overflow='hidden'};
 function render(){
   if(!data)return;
-  box.innerHTML=`<h2>화면에서 바로 고치기</h2><p class="admin-note">점선 부분을 누르면 고칠 수 있습니다. 다 고친 뒤 <b>저장</b>을 눌러야 홈페이지에 반영됩니다.</p><div class="program-grid">${sortedPrograms(data,true).map(([id,p])=>{const img=previews[p.image]||safeImg(p.image);return `<div class="program-card" data-id="${esc(id)}"><div class="symbol${img?' has-img':''}" data-edit="image" title="아이콘 바꾸기">${img?`<img src="${esc(img)}" alt="">`:esc(p.symbol||'BV')}</div><h3 data-edit="name">${esc(p.name)}</h3><p data-edit="description">${esc(p.description||'소개 문구를 입력하세요')}</p><div class="v-btns">${p.versions.map((v,i)=>`<button type="button" class="pill pill-btn" data-btn="${i}">${v.lock?'🔒 ':''}${esc(v.label)}</button>`).join('')}<button type="button" class="pill pill-btn" data-btn="new">＋ 버튼</button></div></div>`}).join('')}<button type="button" class="program-card v-add">＋ 새 프로그램</button></div><div class="admin-actions"><button type="button" class="btn primary" id="vSave">저장</button></div><div class="status" id="vStatus" role="status"></div><input type="file" id="vFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>`;
+  const top=box.scrollTop;
+  box.innerHTML=`<header class="wrap topbar"><span class="brand">BV <span>KOREA</span></span><nav class="nav"><span>PROGRAMS</span><span>관리자 (고치는 중)</span></nav></header><main class="wrap"><section class="hero"><div class="kicker">INDEPENDENT SOFTWARE STUDIO</div><h1>Tools made for<br><span style="color:var(--cyan)">your workflow.</span></h1><p data-intro-edit data-edit="intro">${esc(data.intro||'소개 문구를 입력하세요')}</p></section><section><div class="section-head"><div><div class="kicker">OUR SOFTWARE</div><h2>프로그램</h2></div><p>점선 부분과 버튼을 누르면 고칠 수 있습니다.</p></div><div class="cards">${sortedPrograms(data,true).map(([id,p])=>{const img=previews[p.image]||safeImg(p.image);return `<div class="program-card" data-id="${esc(id)}"><div class="symbol${img?' has-img':''}" data-edit="image" title="아이콘 바꾸기">${img?`<img src="${esc(img)}" alt="">`:esc(p.symbol||'BV')}</div><div class="eyebrow">${esc(p.eyebrow||'SOFTWARE')}${p.visible===false?' · 비공개':''}</div><h3 data-edit="name">${esc(p.name)}</h3><p data-edit="description">${esc(p.description||'소개 문구를 입력하세요')}</p><div class="v-btns">${p.versions.map((v,i)=>`<button type="button" class="pill pill-btn" data-btn="${i}">${v.lock?'🔒 ':''}${esc(v.label)}</button>`).join('')}<button type="button" class="pill pill-btn" data-btn="new">＋ 버튼</button></div></div>`}).join('')}<button type="button" class="program-card v-add">＋ 새 프로그램</button></div></section></main><footer class="wrap footer"><span>© BV KOREA · SOFTWARE STUDIO</span><span>Independent tools. Thoughtful workflow.</span></footer><div class="v-bar"><button type="button" class="btn primary" id="vSave">저장</button><button type="button" class="btn" id="vClose">자세한 관리 (순서·삭제·상세 설명)</button><span id="vStatus" role="status" class="status${bad?' danger':''}">${esc(message)}</span></div><input type="file" id="vFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>`;
+  box.scrollTop=top;
   box.querySelectorAll('[data-id]').forEach(card=>{const id=card.dataset.id,p=data.programs[id];
     card.querySelector('[data-edit=image]').onclick=()=>pickImage(id);
     for(const k of ['name','description'])card.querySelector(`[data-edit=${k}]`).onclick=e=>editText(e.currentTarget,p,k);
     card.querySelectorAll('[data-btn]').forEach(b=>b.onclick=()=>editButton(p,b.dataset.btn));
   });
+  box.querySelector('[data-intro-edit]').onclick=e=>editText(e.currentTarget,data,'intro');
   box.querySelector('.v-add').onclick=addProgram;
-  box.querySelector('#vSave').onclick=async()=>{try{await commit('Edit from visual editor');renderList();status('저장했습니다. 홈페이지 반영까지 몇 분 걸릴 수 있습니다.')}catch(e){status('저장 실패: '+e.message,true)}};
+  box.querySelector('#vClose').onclick=close;
+  box.querySelector('#vSave').onclick=async()=>{try{status('저장 중…');await commit('Edit from visual editor');status('저장했습니다. 홈페이지 반영까지 몇 분 걸릴 수 있습니다.');renderList()}catch(e){status('저장 실패: '+e.message,true)}};
 }
-function changed(){setDirty();renderList()}
+function changed(){setDirty();$('intro').value=data.intro||'';message='저장을 눌러야 반영됩니다.';bad=false;renderList()}
 function editText(el,p,key){
   if(el.querySelector('input'))return;
   const input=document.createElement('input');input.value=p[key]||'';input.style.width='100%';el.textContent='';el.appendChild(input);input.focus();
@@ -71,5 +79,7 @@ function addProgram(){
   changed();
 }
 const oldList=window.renderList;
-window.renderList=function(...a){const r=oldList.apply(this,a);if(!box.isConnected)document.getElementById('editor').prepend(box);render();return r};
+window.renderList=function(...a){const r=oldList.apply(this,a);
+  if(!box.isConnected){document.body.appendChild(box);document.getElementById('editor').prepend(opener);opener.onclick=open;document.getElementById('logoutBtn').addEventListener('click',()=>{if(!data){shown=false;close();box.innerHTML=''}})}
+  if(!shown){shown=true;open()}else render();return r};
 })();
