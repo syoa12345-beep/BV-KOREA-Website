@@ -256,3 +256,6 @@ if(document.querySelector('.footer a[href="index.html"]')){
     if(box&&p){const list=[{title:p.videoTitle,url:p.youtube},...(p.moreVideos||[])].filter(v=>ytId(v.url));box.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;gap:24px;margin:0 auto 36px';box.innerHTML=list.map(v=>ytCard(ytId(v.url),v.title)).join('')}
     document.querySelectorAll('.page-block:not(.page-pip):not(.page-isbg) iframe[src*="youtube-nocookie.com/embed/"]').forEach(f=>{const m=f.src.match(/embed\/([\w-]{11})/);if(m&&!f.src.includes('autoplay=1')){const t=document.createElement('div');t.style.cssText='display:flex;justify-content:center';t.innerHTML=ytCard(m[1],'');f.replaceWith(t)}})};
 }
+
+/* 상세 페이지: PC에서는 두 칸 배치 */
+if(document.querySelector('.footer a[href="index.html"]'))document.head.insertAdjacentHTML('beforeend','<style>@media(min-width:1000px){.wrap{width:min(1600px,calc(100% - 48px))}main.wrap{column-count:2;column-gap:20px}main.wrap>.subhero,main.wrap>[data-video],main.wrap>.detail-grid,main.wrap>[data-gallery]{column-span:all}main.wrap>.subhero{padding:24px 20px;margin-bottom:20px}main.wrap>.subhero .symbol{width:90px;height:90px}main.wrap>.detail-grid{grid-template-columns:1fr 1fr!important;padding-bottom:20px}main.wrap>.page-block:not(.page-pip):not(.page-isbg){break-inside:avoid;display:inline-block;width:100%;margin:0 0 24px!important}}</style>');
