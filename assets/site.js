@@ -69,8 +69,15 @@ function applyPage(root,data,previews={}){const page=data.page||{},texts=page.te
   size('.hero h1',style.titleSize,24,120);size('.hero p, .page-block',style.textSize,11,28);
   root.querySelectorAll('.page-block').forEach(x=>x.remove());
   const programs=root.querySelector('.cards')?.closest('section');if(!programs)return;
-  let after=programs;
-  (page.blocks||[]).forEach((b,i)=>{const el=document.createElement('section');el.className='page-block';el.dataset.block=i;el.style.margin='0 0 36px';el.innerHTML=blockHtml(b,previews);const n=Number(style.textSize);if(n>=11&&n<=28)el.style.fontSize=n+'px';if(b.where==='bottom'){el.style.margin='36px 0';after.after(el);after=el}else programs.before(el)});
+  const main=programs.parentNode,els={hero:main.querySelector('.hero'),programs};
+  (page.blocks||[]).forEach((b,i)=>{const el=document.createElement('section');el.className='page-block';el.dataset.block=i;el.style.margin='36px 0';el.innerHTML=blockHtml(b,previews);const n=Number(style.textSize);if(n>=11&&n<=28)el.style.fontSize=n+'px';els[b.id||'b'+i]=el});
+  pageOrder(page).forEach(id=>{const el=els[id];if(el){el.dataset.sec=id;main.appendChild(el)}});
 }
+// 화면 위에서 아래로 놓이는 순서: 'hero'(큰 제목), 'programs'(목록), 추가한 칸들
+function pageOrder(page){const blocks=page.blocks||[],ids=blocks.map((b,i)=>b.id||'b'+i);
+  let order=(page.order||[]).filter(x=>x==='hero'||x==='programs'||ids.includes(x));
+  if(!order.includes('hero'))order.unshift('hero');if(!order.includes('programs'))order.splice(order.indexOf('hero')+1,0,'programs');
+  blocks.forEach((b,i)=>{if(order.includes(ids[i]))return;if(b.where==='top')order.splice(order.indexOf('programs'),0,ids[i]);else order.push(ids[i])});
+  return order}
 const baseRenderHome=renderHome;
 renderHome=function(data){baseRenderHome(data);if(data)applyPage(document,data)};
