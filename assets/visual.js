@@ -174,10 +174,12 @@ async function putMusic(f){const ext=(f.name.match(/\.([a-z0-9]{2,5})$/i)||[])[1
   if(!can)throw Error(`이 파일(.${ext})은 인터넷 브라우저에서 소리가 나지 않습니다. MP3로 바꿔서 올려 주세요.`);
   const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});const path=`assets/music/bgm-${Date.now()}.${ext.toLowerCase()}`;await api(`/repos/${owner}/${repo}/contents/${path}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`Upload music ${path}`,content:url.split(',')[1]})});previews[path]=url;return path}
 function editMusic(){
-  const target=()=>view&&data.programs[view]?data.programs[view]:page(),m=target().music||{};
-  modal(`<h2>${view?'이 상세 페이지':'첫 화면'} 배경음</h2><div class="field"><label>음원 파일 (25MB 이하) ${m.src?'· 바꿀 때만 선택':''}</label><input type="file" name="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac,.wma,.aif,.aiff,.amr"></div><div class="field"><label>재생 방법</label><select name="how"><option value="click">「음악 듣기」를 눌러야 재생</option><option value="auto" ${m.auto?'selected':''}>들어오면 자동 재생</option></select></div><p class="admin-note">휴대폰과 대부분의 브라우저는 소리 자동 재생을 막습니다. 그때는 방문자가 화면을 처음 누르는 순간 시작됩니다. 올린 음원은 누구나 받을 수 있으니 써도 되는 곡만 올려 주세요.</p>${m.src?'<label class="check"><input type="checkbox" name="remove"> 배경음 빼기</label>':''}`,async el=>{
-    const t=target();if(el.remove&&el.remove.nodeType&&el.remove.checked){delete t.music;return}
-    const f=el.file.files[0],src=f?await putMusic(f):m.src;if(!src)throw Error('음원 파일을 선택하세요.');t.music={src,auto:el.how.value==='auto'}})}
+  const home=()=>data.page||(data.page={}),prog=()=>view?data.programs[view]:null,shared=home().music?.all?home().music:null,m=(prog()?prog().music||shared:home().music)||{};
+  modal(`<h2>${view?'이 상세 페이지':'첫 화면'} 배경음</h2><div class="field"><label>음원 파일 (25MB 이하) ${m.src?'· 바꿀 때만 선택':''}</label><input type="file" name="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac,.wma,.aif,.aiff,.amr"></div><div class="field"><label>재생 방법</label><select name="how"><option value="click">「음악 듣기」를 눌러야 재생</option><option value="auto" ${m.auto?'selected':''}>들어오면 자동 재생</option></select></div><label class="check"><input type="checkbox" name="all" ${m.all?'checked':''}> 모든 페이지에 이 곡 사용 (페이지마다 따로 넣은 곡은 빠집니다)</label><p class="admin-note">휴대폰과 대부분의 브라우저는 소리 자동 재생을 막습니다. 그때는 방문자가 화면을 처음 누르는 순간 시작됩니다. 올린 음원은 누구나 받을 수 있으니 써도 되는 곡만 올려 주세요.</p>${m.src?'<label class="check"><input type="checkbox" name="remove"> 배경음 빼기</label>':''}`,async el=>{
+    if(el.remove&&el.remove.nodeType&&el.remove.checked){if(prog()&&prog().music)delete prog().music;else delete home().music;return}
+    const f=el.file.files[0],src=f?await putMusic(f):m.src;if(!src)throw Error('음원 파일을 선택하세요.');const next={src,auto:el.how.value==='auto'};
+    if(el.all.checked){home().music={...next,all:true};for(const p of Object.values(data.programs))delete p.music}
+    else if(prog())prog().music=next;else home().music=next})}
 
 // ---- 빈 바탕 상세 페이지 ----
 const newId=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);

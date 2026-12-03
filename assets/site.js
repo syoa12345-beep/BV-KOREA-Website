@@ -192,12 +192,16 @@ function musicPlayer(m){const src=m&&/^assets\/music\/[\w.-]+$/.test(m.src||'')?
   const wrap=document.createElement('div');wrap.dataset.music=src+'|'+!!m.auto;wrap.style.cssText='position:fixed;left:14px;bottom:14px;z-index:40';
   wrap.innerHTML='<audio loop preload="none"></audio><button type="button" style="padding:11px 16px;border:1px solid #7de3f4;border-radius:99px;background:#101622e6;color:#edf3fb;font:700 13px inherit;cursor:pointer"></button>';
   const audio=wrap.querySelector('audio'),btn=wrap.querySelector('button');audio.dataset.path=src;audio.src=src;audio.volume=.6;
-  const label=()=>btn.textContent=audio.paused?'🎵 음악 듣기':'⏸ 음악 끄기';audio.onplay=audio.onpause=label;label();
+  const label=()=>btn.textContent=audio.paused?'🎵 음악 듣기':'⏸ 음악 끄기';audio.onplay=()=>{wrap.wanted=true;label()};audio.onpause=label;label();
   const first=e=>{if(wrap.contains(e.target))return;stop();audio.play().catch(()=>{})},stop=()=>{for(const t of ['pointerdown','keydown'])removeEventListener(t,first,true)};wrap.stopWaiting=stop;
-  btn.onclick=()=>{stop();if(audio.paused)audio.play().catch(()=>btn.textContent='음악을 재생할 수 없습니다');else audio.pause()};
+  btn.onclick=()=>{stop();if(audio.paused)audio.play().catch(()=>btn.textContent='음악을 재생할 수 없습니다');else{wrap.wanted=false;audio.pause()}};
   document.body.appendChild(wrap);
-  if(m.auto)audio.play().catch(()=>{for(const t of ['pointerdown','keydown'])addEventListener(t,first,true)})}
+  let keep=null;try{const k=JSON.parse(sessionStorage.getItem('bvMusic'));if(k&&k.src===src&&!/[?&]preview=/.test(location.search))keep=k}catch(_){}
+  if(keep){audio.preload='metadata';audio.addEventListener('loadedmetadata',()=>{if(keep.time<audio.duration)audio.currentTime=keep.time},{once:true});audio.load()}
+  wrap.wanted=keep?keep.playing:!!m.auto;
+  if(wrap.wanted)audio.play().catch(()=>{for(const t of ['pointerdown','keydown'])addEventListener(t,first,true)})}
+addEventListener('pagehide',()=>{const a=document.querySelector('[data-music] audio');if(!a||/[?&]preview=/.test(location.search))return;try{sessionStorage.setItem('bvMusic',JSON.stringify({src:a.dataset.path,time:a.currentTime,playing:!!a.closest('[data-music]').wanted}))}catch(_){}});
 const baseRenderHomeMusic=renderHome;
 renderHome=function(data){baseRenderHomeMusic(data);if(data)musicPlayer(data.page?.music)};
 const baseRenderDetailMusic=renderDetail;
-renderDetail=function(data,id){baseRenderDetailMusic(data,id);const p=data?.programs?.[id];musicPlayer(p&&p.visible!==false?p.music:null)};
+renderDetail=function(data,id){baseRenderDetailMusic(data,id);const p=data?.programs?.[id];musicPlayer(p&&p.visible!==false?(p.music||(data.page?.music?.all?data.page.music:null)):null)};
