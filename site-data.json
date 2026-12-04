@@ -50,8 +50,8 @@
       "legacyPage": "bv-studio.html",
       "version": "",
       "platforms": "",
-      "description": "BV KOREA 제작 도구 및 작업 환경을 위한 프로그램입니다.",
-      "longDescription": "BV_Studdo의 상세 소개와 실제 배포 중인 파일을 이 페이지에서 안내합니다.",
+      "description": "무비메이커 · 마스터링 · 실시간 녹화를 한곳에서",
+      "longDescription": "영상 만들기부터 소리 다듬기, 실시간 녹화까지 설치 없이 웹에서 바로 사용합니다.",
       "versions": [
         {
           "type": "link",
@@ -64,9 +64,9 @@
       "youtube": "",
       "repository": "",
       "features": [
-        "주요 기능 소개",
-        "다운로드 및 업데이트 안내",
-        "사용법 영상 연결"
+        "🎬 무비메이커: 영상·사진·음악으로 영상 만들기",
+        "🎚 마스터링: 소리를 다듬어 완성도 높이기",
+        "🔴 실시간 녹화: 바로 녹화하기"
       ]
     },
     "bv-panseo": {
