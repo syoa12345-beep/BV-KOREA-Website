@@ -278,4 +278,11 @@ if(document.querySelector('.footer a[href="index.html"]'))document.head.insertAd
   b.style.cssText='margin:0 auto 0 12px;padding:6px 12px;border-radius:999px;border:1px solid #3a4a66;background:#172033;color:#edf3fb;font-size:12px;font-weight:700;letter-spacing:0;cursor:pointer;white-space:nowrap;vertical-align:middle';
   b.onclick=async()=>{const u='https://syoa12345-beep.github.io/BV-KOREA-Website/';try{await navigator.clipboard.writeText(u)}catch(e){const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok){prompt('아래 주소를 길게 눌러 복사하세요',u);return}}b.textContent='✔ 복사됨';setTimeout(()=>b.textContent='🔗 주소 복사',1500)};
   brand.insertAdjacentElement('afterend',b);
+  b.style.marginRight='0';
+  const r=document.createElement('button');r.type='button';r.textContent='QR';r.setAttribute('data-qr','');r.setAttribute('aria-label','홈페이지 QR 코드 보기');
+  r.style.cssText=b.style.cssText;r.style.marginLeft='6px';r.style.marginRight='auto';
+  r.onclick=()=>{const o=document.createElement('div');o.setAttribute('data-qr-box','');o.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font-weight:800;text-align:center;cursor:pointer';o.innerHTML='<img src="https://syoa12345-beep.github.io/BV-KOREA-Website/assets/share/qr.png" alt="BV KOREA 홈페이지 QR 코드" style="width:min(320px,80vw);border-radius:14px;background:#fff"><div>휴대폰 카메라로 찍으면 BV KOREA 홈페이지가 열립니다</div><div style="font-size:13px;opacity:.7">화면을 누르면 닫힙니다</div>';o.onclick=()=>o.remove();document.body.appendChild(o)};
+  b.insertAdjacentElement('afterend',r);
 })();
+/* 휴대폰에서 윗줄 글자가 두 줄로 꺾이지 않게 */
+document.head.insertAdjacentHTML('beforeend','<style>.topbar{flex-wrap:wrap;row-gap:8px}.topbar .brand,.topbar nav,.topbar nav a{white-space:nowrap}@media(max-width:520px){.topbar nav{width:100%;justify-content:flex-end}}</style>');
