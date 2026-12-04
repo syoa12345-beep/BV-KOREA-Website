@@ -270,3 +270,12 @@ if(document.querySelector('.footer a[href="index.html"]'))document.head.insertAd
   const link=android?`<a href="${chrome}" style="${btn}">크롬으로 열기</a>`+(kakao?`<br><a href="${outer}" style="display:inline-block;margin-top:8px;font-size:13px;color:#1a1200">크롬이 없으면 여기를 누르세요</a>`:''):`<a href="${outer}" style="${btn}">인터넷 브라우저로 열기</a>`;
   document.body.insertAdjacentHTML('afterbegin',`<div style="position:sticky;top:0;z-index:9999;background:#ffd33d;color:#1a1200;text-align:center;padding:12px;font-weight:800;line-height:1.5;word-break:keep-all">${head}<br>${link}</div>`);
 })();
+
+/* BV KOREA 옆 주소 복사 버튼 */
+(function(){
+  const brand=document.querySelector('.topbar .brand');if(!brand)return;
+  const b=document.createElement('button');b.type='button';b.textContent='🔗 주소 복사';b.setAttribute('data-copy-url','');
+  b.style.cssText='margin:0 auto 0 12px;padding:6px 12px;border-radius:999px;border:1px solid #3a4a66;background:#172033;color:#edf3fb;font-size:12px;font-weight:700;letter-spacing:0;cursor:pointer;white-space:nowrap;vertical-align:middle';
+  b.onclick=async()=>{const u=location.href;try{await navigator.clipboard.writeText(u)}catch(e){const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok){prompt('아래 주소를 길게 눌러 복사하세요',u);return}}b.textContent='✔ 복사됨';setTimeout(()=>b.textContent='🔗 주소 복사',1500)};
+  brand.insertAdjacentElement('afterend',b);
+})();
