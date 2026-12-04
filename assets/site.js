@@ -259,8 +259,14 @@ if(document.querySelector('.footer a[href="index.html"]')){
 /* 상세 페이지: PC에서는 두 칸 배치 */
 if(document.querySelector('.footer a[href="index.html"]'))document.head.insertAdjacentHTML('beforeend','<style>@media(min-width:1000px){.wrap{width:min(1600px,calc(100% - 48px))}main.wrap{column-count:2;column-gap:20px}main.wrap>.subhero,main.wrap>[data-video],main.wrap>.detail-grid,main.wrap>[data-gallery]{column-span:all}main.wrap>.subhero{padding:24px 20px;margin-bottom:20px}main.wrap>.subhero .symbol{width:90px;height:90px}main.wrap>.detail-grid{grid-template-columns:1fr 1fr!important;padding-bottom:20px}main.wrap>.page-block:not(.page-pip):not(.page-isbg){break-inside:avoid;display:inline-block;width:100%;margin:0 0 24px!important}}</style>');
 
-/* 카카오톡 안의 화면에서는 파일이 받아지지 않아, 인터넷 브라우저로 넘겨 줍니다 */
-if(/KAKAOTALK/i.test(navigator.userAgent)&&!location.pathname.endsWith('admin.html')){
-  const go='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
-  document.body.insertAdjacentHTML('afterbegin',`<div style="position:sticky;top:0;z-index:9999;background:#ffd33d;color:#1a1200;text-align:center;padding:12px;font-weight:800;line-height:1.5;word-break:keep-all">카카오톡에서는 다운로드가 되지 않습니다.<br><a href="${go}" style="display:inline-block;margin-top:8px;padding:10px 18px;border-radius:999px;background:#1a1200;color:#fff;text-decoration:none">인터넷 브라우저로 열기</a></div>`);
-}
+/* 카카오톡·삼성 인터넷으로 들어오면 크롬으로 넘겨 줍니다 */
+(function(){
+  const ua=navigator.userAgent,kakao=/KAKAOTALK/i.test(ua),android=/Android/i.test(ua),samsung=/SamsungBrowser/i.test(ua);
+  if(!(kakao||(android&&samsung&&/bv-player/.test(location.search+location.pathname)))||location.pathname.endsWith('admin.html'))return;
+  const outer='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+  const chrome='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end';
+  const btn='display:inline-block;margin-top:8px;padding:10px 18px;border-radius:999px;background:#1a1200;color:#fff;text-decoration:none';
+  const head=kakao?'카카오톡에서는 다운로드가 되지 않습니다.':'삼성 인터넷에서는 홈 화면에 아이콘이 안 생길 수 있습니다.';
+  const link=android?`<a href="${chrome}" style="${btn}">크롬으로 열기</a>`+(kakao?`<br><a href="${outer}" style="display:inline-block;margin-top:8px;font-size:13px;color:#1a1200">크롬이 없으면 여기를 누르세요</a>`:''):`<a href="${outer}" style="${btn}">인터넷 브라우저로 열기</a>`;
+  document.body.insertAdjacentHTML('afterbegin',`<div style="position:sticky;top:0;z-index:9999;background:#ffd33d;color:#1a1200;text-align:center;padding:12px;font-weight:800;line-height:1.5;word-break:keep-all">${head}<br>${link}</div>`);
+})();
