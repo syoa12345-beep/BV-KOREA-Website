@@ -27,6 +27,7 @@ function render(){
   box.querySelector('#vUndo').onclick=undo;box.querySelector('#vRedo').onclick=redo;box.querySelector('#vPreview').onclick=()=>preview();
   box.scrollTop=top;
   box.querySelectorAll('[data-id]').forEach(card=>{const id=card.dataset.id,p=data.programs[id];
+    badgePicker(card,p,card.querySelector('[data-detail]'));
     card.querySelector('[data-edit=image]').onclick=()=>pickImage(id);card.querySelector('[data-detail]').onclick=()=>{view=id;selected='';message='';box.scrollTop=0;const p=data.programs[id];if(p.detail===false){p.detail=true;changed()}else render();box.scrollTop=0};
     card.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{const ids=sortedPrograms(data,true).map(x=>x[0]),to=ids.indexOf(id)+Number(b.dataset.move);if(to>=0&&to<ids.length)move(id,to)});
     for(const k of ['name','description'])card.querySelector(`[data-edit=${k}]`).onclick=e=>editText(e.currentTarget,p,k);
@@ -187,7 +188,7 @@ function renderDetailEditor(id){
   const p=data.programs[id],top=box.scrollTop,img=previews[p.image]||safeImg(p.image),vid=ytId(p.youtube);
   const b=(act,text)=>`<button type="button" class="pill pill-btn" data-d="${act}">${text}</button>`;
   box.innerHTML=`<header class="wrap topbar"><span class="brand">BV <span>KOREA</span></span><nav class="nav">${b('home','← 홈 화면으로')}</nav></header><div data-page-root><main class="wrap">
-<section class="subhero" style="text-align:center;margin:28px 0 36px;padding:44px 20px;border:1px solid var(--line);border-radius:28px;background:#101a2a">${img?`<img src="${esc(img)}" alt="" style="width:120px;height:120px;object-fit:contain">`:`<div class="symbol" style="margin:auto">${esc(p.symbol||'BV')}</div>`}<div>${b('icon','아이콘 바꾸기')}</div><div class="kicker" data-live="eyebrow" data-hint="작은 제목">${esc(p.eyebrow||'')}</div><h1 data-live="name">${esc(p.name)}</h1><div class="v-pill warn" data-live="notice" data-hint="노란 안내 (비우면 안 보임)">${esc(p.notice||'')}</div><div class="v-pill info" data-live="highlight" data-hint="파란 강조 (비우면 안 보임)">${esc(p.highlight||'')}</div><p data-live="desc" data-hint="여기를 누르고 설명을 쓰세요" style="white-space:pre-wrap;max-width:640px;margin:18px auto">${esc(p.longDescription||p.description||'')}</p><div class="v-fields"><span>버전</span><b data-live="version" data-hint="없으면 비움">${esc(p.version||'')}</b><span>지원 기기</span><b data-live="platforms" data-hint="없으면 비움">${esc(p.platforms||'')}</b></div><div class="v-fields"><span>첫 화면 카드의 한 줄 소개</span><b data-live="summary" data-hint="한 줄 소개">${esc(p.description||'')}</b></div></section>
+<section class="subhero" style="text-align:center;margin:28px 0 36px;padding:44px 20px;border:1px solid var(--line);border-radius:28px;background:#101a2a">${img?`<img src="${esc(img)}" alt="" style="width:120px;height:120px;object-fit:contain">`:`<div class="symbol" style="margin:auto">${esc(p.symbol||'BV')}</div>`}<div>${b('icon','아이콘 바꾸기')}</div><div class="kicker" data-live="eyebrow" data-hint="작은 제목">${esc(p.eyebrow||'')}</div><div data-badge-slot></div><h1 data-live="name">${esc(p.name)}</h1><div class="v-pill warn" data-live="notice" data-hint="노란 안내 (비우면 안 보임)">${esc(p.notice||'')}</div><div class="v-pill info" data-live="highlight" data-hint="파란 강조 (비우면 안 보임)">${esc(p.highlight||'')}</div><p data-live="desc" data-hint="여기를 누르고 설명을 쓰세요" style="white-space:pre-wrap;max-width:640px;margin:18px auto">${esc(p.longDescription||p.description||'')}</p><div class="v-fields"><span>버전</span><b data-live="version" data-hint="없으면 비움">${esc(p.version||'')}</b><span>지원 기기</span><b data-live="platforms" data-hint="없으면 비움">${esc(p.platforms||'')}</b></div><div class="v-fields"><span>첫 화면 카드의 한 줄 소개</span><b data-live="summary" data-hint="한 줄 소개">${esc(p.description||'')}</b></div></section>
 <section style="max-width:920px;margin:0 auto 36px;text-align:center;display:grid;gap:14px">${vid?`<h3 data-live="videoTitle" data-hint="영상 제목 (비우면 없음)">${esc(p.videoTitle||'')}</h3>${blockHtml({type:'youtube',url:p.youtube})}`:''}<div>${b('video',vid?'영상 바꾸기':'＋ 설명 영상 넣기')}</div>${(p.moreVideos||[]).map((m,i)=>`<h3 data-more-title="${i}" data-hint="영상 제목">${esc(m.title||'')}</h3>${blockHtml({type:'youtube',url:m.url})}<div><button type="button" class="pill pill-btn" data-more-del="${i}">이 영상 빼기</button></div>`).join('')}${vid?`<div><button type="button" class="pill pill-btn" data-more-add>＋ 영상 하나 더</button></div>`:''}${(p.gallery||[]).map(src=>`<img src="${esc(previews[src]||safeImg(src))}" alt="" style="max-width:100%;margin:auto;border-radius:18px">`).join('')}<div>${b('photos','＋ 사진 올리기·삭제')}</div></section>
 <section class="panel" style="max-width:920px;margin:0 auto 24px;text-align:center"><h2>버전 및 다운로드</h2><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${p.versions.map((v,i)=>`<div class="v-version"><strong data-v-label="${i}">${esc(v.label)}</strong><small data-v-note="${i}" data-hint="버튼 아래 설명">${esc(v.note||'')}</small><button type="button" class="pill pill-btn" data-btn="${i}">${v.lock?'🔒 ':''}파일·주소·비밀번호</button></div>`).join('')}<button type="button" class="pill pill-btn" data-btn="new">＋ 다운로드 버튼 추가</button></div></section>
 <section class="panel" style="max-width:920px;margin:0 auto 40px;text-align:center"><h2>주요 안내</h2><p class="admin-note">글을 누르면 바로 고칠 수 있습니다. 한 줄에 하나씩, 다 쓰면 아래 「저장」.</p><div data-live="features" data-hint="여기를 누르고 쓰세요" style="white-space:pre-wrap;line-height:2.1">${esc((p.features||[]).join('\n'))}</div></section>
@@ -201,6 +202,7 @@ function renderDetailEditor(id){
     if(a==='del'){if(!confirm('이 칸을 삭제할까요?'))return;list.splice(i,1)}else{const j=i+(a==='up'?-1:1);if(j<0||j>=list.length)return;[list[i],list[j]]=[list[j],list[i]]}
     changed()});
   liveEdit(p);
+  const slot=box.querySelector('[data-badge-slot]');badgePicker(slot,p);
   box.querySelectorAll('[data-col-set]').forEach(x=>x.onclick=()=>{const k=page().blocks[Number(x.dataset.i)],v=Number(x.dataset.colSet);if(v)k.col=v;else delete k.col;const at=box.scrollTop;changed();box.scrollTop=at});
   box.scrollTop=top;
   const acts={home:()=>{view='';message='';render();box.scrollTop=0},icon:()=>pickImage(id),text:()=>detailText(p),video:()=>detailVideo(p),photos:()=>detailPhotos(p),
@@ -211,6 +213,19 @@ function renderDetailEditor(id){
   box.querySelector('#vUndo').onclick=undo;box.querySelector('#vPreview').onclick=()=>preview(id);
   box.querySelector('#vSave').onclick=async()=>{try{status('저장 중…');await commit(`Save detail page ${id}`);status('저장했습니다. 홈페이지 반영까지 몇 분 걸릴 수 있습니다.');renderList()}catch(e){status('저장 실패: '+e.message,true)}};
 }
+// ---- 회원전용 · 구독자 전용 배지 ----
+function badgePicker(host,p,before){
+  if(!host)return;
+  if(p.badge){host.classList.add('has-badge');const m=badgeMark(p.badge);if(before)m.classList.add('at-'+badgeAt(p.badgeAt));host.appendChild(m)}
+  const wrap=document.createElement('label');wrap.className='v-badge-pick';
+  const list=['',...BADGES,...(p.badge&&!BADGES.includes(p.badge)?[p.badge]:[])];
+  wrap.innerHTML=`배지 <select>${list.map(v=>`<option value="${esc(v)}" ${(p.badge||'')===v?'selected':''}>${esc(v||'없음')}</option>`).join('')}</select>${p.badge?` 위치 <select data-at-pick>${BADGE_SPOTS.map(([v,t])=>`<option value="${v}" ${badgeAt(p.badgeAt)===v?'selected':''}>${t}</option>`).join('')}</select>`:''}`;
+  const spotPick=wrap.querySelector('[data-at-pick]');if(spotPick)spotPick.onchange=e=>{const at=box.scrollTop;p.badgeAt=e.target.value;changed();box.scrollTop=at};
+  wrap.querySelector('select').onchange=e=>{const at=box.scrollTop;if(e.target.value)p.badge=e.target.value;else delete p.badge;changed();box.scrollTop=at};
+  wrap.onclick=wrap.onpointerdown=e=>e.stopPropagation();
+  if(before)before.before(wrap);else host.appendChild(wrap);
+}
+
 // ---- 화면에서 바로 글쓰기 (창을 띄우지 않음) ----
 // 치는 즉시 내용에 반영합니다. 화면을 다시 그리지 않아 커서와 「저장」 버튼이 그대로입니다.
 const readText=el=>el.innerText.replace(/\u00a0/g,' ').replace(/\r/g,'').replace(/\n$/,'');

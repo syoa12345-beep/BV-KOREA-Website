@@ -144,3 +144,21 @@ label.switch.plain span::after,label.switch.plain input:checked~span::after{cont
 @media(max-width:600px){#visualPanel[data-view="home"] .wrap{width:calc(100% - 28px)}}
 #visualPanel[data-view="home"] .cards>.program-card[data-id]{position:relative}
 #visualPanel[data-view="home"] .cards>.program-card[data-id]>div:first-child{position:absolute;top:12px;right:12px;z-index:2}
+
+/* 회원전용 · 구독자 전용 배지 */
+.bv-badge{display:inline-block;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;color:#2a1a00;background:linear-gradient(135deg,#ffe58a,#f5b301);border:1px solid #fff6;box-shadow:0 4px 14px #0007}
+.bv-badge.pro{color:#fff;background:linear-gradient(135deg,#a855f7,#6d28d9)}
+.program-card.has-badge{position:relative}
+.program-card>.bv-badge{position:absolute;z-index:3}
+.program-card>.bv-badge.at-rt{top:34px;right:22px}
+.program-card>.bv-badge.at-lt{top:-11px;left:16px}
+.program-card>.bv-badge.at-ct{top:-11px;left:50%;transform:translateX(-50%)}
+.program-card>.bv-badge.at-rb{bottom:58px;right:22px}
+.program-card>.bv-badge.at-cb{bottom:-11px;left:50%;transform:translateX(-50%)}
+.subhero .bv-badge{font-size:15px;margin:8px auto 4px}
+#visualPanel .cards>.program-card>.bv-badge.at-rt{top:62px}
+#visualPanel .cards>.program-card>.bv-badge.at-rb{bottom:132px}
+.v-badge-pick{flex-wrap:wrap}
+[data-badge-slot]{display:flex;flex-direction:column;align-items:center;gap:6px}
+.v-badge-pick{display:flex;gap:6px;align-items:center;justify-content:center;font-size:12px;color:var(--muted);margin:6px 0}
+.v-badge-pick select{width:auto;min-height:0;padding:5px 8px;font-size:12px}

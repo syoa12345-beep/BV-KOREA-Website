@@ -290,3 +290,13 @@ if(document.querySelector('.footer a[href="index.html"]'))document.head.insertAd
 })();
 /* 휴대폰에서 윗줄 글자가 두 줄로 꺾이지 않게 */
 document.head.insertAdjacentHTML('beforeend','<style>.topbar{flex-wrap:wrap;row-gap:8px}.topbar .brand,.topbar nav,.topbar nav a{white-space:nowrap}@media(max-width:520px){.topbar nav{width:100%;justify-content:flex-end}}</style>');
+
+/* 회원전용 · 구독자 전용 배지 (프로그램의 badge 값) */
+const BADGES=['회원전용','구독자 전용'];
+const BADGE_SPOTS=[['rt','오른쪽 위'],['lt','왼쪽 위 모서리'],['ct','위 가운데'],['rb','오른쪽 아래'],['cb','아래 가운데']];
+const badgeAt=v=>BADGE_SPOTS.some(x=>x[0]===v)?v:'rt';
+function badgeMark(text){const el=document.createElement('span');el.className='bv-badge'+(text==='구독자 전용'?' pro':'');el.textContent=(text==='구독자 전용'?'💎 ':'👑 ')+text;return el}
+const baseRenderHomeBadge=renderHome;
+renderHome=function(data){baseRenderHomeBadge(data);if(!data)return;const cards=document.querySelectorAll('#programCards .program-card');sortedPrograms(data,false).forEach(([,p],i)=>{if(p.badge&&cards[i]){cards[i].classList.add('has-badge');const m=badgeMark(p.badge);m.classList.add('at-'+badgeAt(p.badgeAt));cards[i].appendChild(m)}})};
+const baseRenderDetailBadge=renderDetail;
+renderDetail=function(data,id){baseRenderDetailBadge(data,id);document.querySelectorAll('.subhero>.bv-badge').forEach(x=>x.remove());const p=data?.programs?.[id],h=document.querySelector('.subhero [data-name]');if(p&&p.visible!==false&&p.badge&&h)h.before(badgeMark(p.badge))};
