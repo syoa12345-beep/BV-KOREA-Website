@@ -136,3 +136,11 @@ label.switch.plain span::after,label.switch.plain input:checked~span::after{cont
 
 .card-board{display:flex;flex-direction:column;gap:20px;margin:24px 0 40px}
 @media(min-width:900px){.card-board{display:block;position:relative}.card-board>.page-float{position:absolute;left:var(--x);top:var(--y);width:var(--w)}#visualPanel .card-board{margin-top:80px;min-height:120px}#visualPanel .card-board>.page-card>.bcard-bar{position:absolute;left:0;bottom:100%;width:max-content;max-width:640px}#visualPanel .card-board>.page-card:focus-within,#visualPanel .card-board>.page-card:hover{z-index:6}}
+
+/* 첫 화면 편집은 실제 홈페이지와 같은 폭·배치 */
+#visualPanel[data-view="home"] .wrap{width:min(1760px,calc(100% - 64px))}
+#visualPanel[data-view="home"] .hero{padding:48px 0 40px}
+#visualPanel[data-view="home"] .cards{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+@media(max-width:600px){#visualPanel[data-view="home"] .wrap{width:calc(100% - 28px)}}
+#visualPanel[data-view="home"] .cards>.program-card[data-id]{position:relative}
+#visualPanel[data-view="home"] .cards>.program-card[data-id]>div:first-child{position:absolute;top:12px;right:12px;z-index:2}
