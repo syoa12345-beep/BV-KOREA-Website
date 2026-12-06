@@ -431,12 +431,12 @@
       {
         "id": "default",
         "bot": "pinky",
-        "text": "안녕하세요, BV korea 안내양 분홍이예요 🎀",
+        "text": "회원전용",
         "show": "all",
         "s": 88,
         "mode": "page",
-        "x": 64.2,
-        "y": 852
+        "x": 62,
+        "y": 838
       },
       {
         "id": "botmxbvyhzr",
