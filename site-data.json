@@ -435,8 +435,8 @@
         "show": "all",
         "s": 70,
         "mode": "page",
-        "x": 59,
-        "y": 881
+        "x": 59.7,
+        "y": 856
       },
       {
         "id": "botmxbvyhzr",
@@ -465,8 +465,8 @@
         "text": "회원전용",
         "show": "home",
         "mode": "page",
-        "x": 39.8,
-        "y": 884,
+        "x": 39.9,
+        "y": 865,
         "s": 64
       }
     ],
@@ -477,7 +477,8 @@
           "title": "NOT MUCH"
         }
       ],
-      "auto": true
+      "auto": true,
+      "all": true
     }
   }
 }
