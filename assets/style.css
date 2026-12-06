@@ -71,3 +71,7 @@ label.switch input:checked+i::after{left:27px}
 label.switch input:focus-visible+i{outline:2px solid #7dd3fc;outline-offset:2px}
 label.switch span::after{content:" · 꺼짐 (누구나 받음)";color:#fbbf24}
 label.switch input:checked~span::after{content:" · 켜짐";color:#4ade80}
+
+/* 글 수정창은 크게 */
+.pw-dialog:has(textarea){width:min(960px,calc(100% - 28px));max-height:94vh}
+.pw-dialog textarea{height:55vh;min-height:220px!important;width:100%;box-sizing:border-box;font-size:16px;line-height:1.7;resize:vertical}
