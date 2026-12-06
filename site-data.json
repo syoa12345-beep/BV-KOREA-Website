@@ -469,6 +469,15 @@
         "y": 884,
         "s": 64
       }
-    ]
+    ],
+    "music": {
+      "list": [
+        {
+          "src": "assets/music/bgm-1796597885122-z3bu.wav",
+          "title": "NOT MUCH"
+        }
+      ],
+      "auto": true
+    }
   }
 }
