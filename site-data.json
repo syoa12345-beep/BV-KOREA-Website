@@ -232,7 +232,7 @@
       "eyebrow": "MEDIA CONVERTER",
       "symbol": "CV",
       "image": "assets/programs/bv-converter.png",
-      "order": 5,
+      "order": 6,
       "visible": true,
       "version": "",
       "platforms": "Windows · 웹브라우저",
@@ -302,7 +302,7 @@
           "version": ""
         }
       ],
-      "order": 6,
+      "order": 7,
       "blocks": [
         {
           "type": "image",
@@ -318,6 +318,32 @@
         }
       ],
       "videoTitle": "BV BACKUP 사용법 영상"
+    },
+    "bv-panseo-pro": {
+      "name": "BV PANSEO PRO",
+      "eyebrow": "KOREAN WORKFLOW",
+      "symbol": "PRO",
+      "image": "assets/programs/bv-panseo.png",
+      "visible": true,
+      "detail": true,
+      "version": "",
+      "platforms": "",
+      "description": "BV PANSEO PRO · 안내 준비 중",
+      "longDescription": "BV PANSEO PRO 안내를 준비하고 있습니다.",
+      "repository": "",
+      "youtube": "",
+      "features": [],
+      "versions": [
+        {
+          "type": "link",
+          "label": "다운로드",
+          "url": "",
+          "note": "준비 중",
+          "version": ""
+        }
+      ],
+      "blocks": [],
+      "order": 5
     }
   },
   "page": {
