@@ -312,7 +312,7 @@ const BV_BOTS_CSS=".bvbot{position:fixed;right:24px;bottom:24px;width:120px;z-in
     const m=p.mascot||{};return [{id:'default',bot:'pinky',text:BV_BOTS.pinky.text,show:'all',...(m.mode==='page'?m:{r:m.r??2,b:m.b??3}),...(m.s?{s:m.s}:{})}]};
   const place=(el,m,fixedY)=>{if(m&&m.mode==='page'){el.style.position=fixedY===undefined?'absolute':'fixed';el.style.right='auto';el.style.bottom='auto';el.style.left=m.x+'%';el.style.top=(fixedY===undefined?m.y:fixedY)+'px'}else if(m&&typeof m.r==='number'){el.style.right=m.r+'vw';el.style.bottom=m.b+'vh'}if(m&&m.s)el.style.width='min('+m.s+'px,34vw)'};
   const make=it=>{const b=BV_BOTS[it.bot]||BV_BOTS.pinky,w=document.createElement('div');w.className='bvbot';w.title=b.name;
-    w.innerHTML='<div class="pkt">'+esc(it.text==null?b.text:it.text).replace(/\n/g,'<br>')+'</div>'+b.svg;return w};
+    w.innerHTML='<div class="pkt">'+esc(it.text==null?b.text:it.text).replace(/\n/g,'<br>')+'</div>'+b.svg;const sv=w.querySelector('svg');if(sv&&(it.hue||it.bright))sv.style.filter='hue-rotate('+(it.hue||0)+'deg) brightness('+((it.bright||100)/100)+')';return w};
   const isHome=()=>document.body.dataset.page==='home';
   window.BV_PK={css:BV_BOTS_CSS,bots:BV_BOTS,items,make,place};
   if(/admin/.test(location.pathname))return;

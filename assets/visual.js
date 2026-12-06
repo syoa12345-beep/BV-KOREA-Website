@@ -66,9 +66,9 @@ function addBot(){
 }
 function editBot(it){
   const list=botList();
-  modal(`<h2>${esc(BV_PK.bots[it.bot].name)} · 말풍선</h2><div class="field"><label>말풍선 글 (줄바꿈 가능, 비우면 말풍선 없음)</label><textarea name="text" rows="6" style="min-height:140px">${esc(it.text||'')}</textarea></div><div class="field"><label>어디에 보일까요</label><select name="show"><option value="home" ${it.show==='home'?'selected':''}>첫 화면에만</option><option value="all" ${it.show!=='home'?'selected':''}>모든 화면</option></select></div><label class="switch"><input type="checkbox" name="del" role="switch"><i></i><span>이 판서봇 삭제</span></label>`,async el=>{
+  modal(`<h2>${esc(BV_PK.bots[it.bot].name)} · 말풍선</h2><div class="field"><label>말풍선 글 (줄바꿈 가능, 비우면 말풍선 없음)</label><textarea name="text" rows="6" style="min-height:140px">${esc(it.text||'')}</textarea></div><div class="field"><label>어디에 보일까요</label><select name="show"><option value="home" ${it.show==='home'?'selected':''}>첫 화면에만</option><option value="all" ${it.show!=='home'?'selected':''}>모든 화면</option></select></div><div class="field"><label>색깔 바꾸기 (색조 <output data-o=hue>${it.hue||0}</output>°)</label><input type="range" name="hue" min="0" max="359" value="${it.hue||0}" oninput="this.form.querySelector('[data-o=hue]').textContent=this.value"></div><div class="field"><label>밝기 (<output data-o=br>${it.bright||100}</output>%)</label><input type="range" name="bright" min="60" max="140" value="${it.bright||100}" oninput="this.form.querySelector('[data-o=br]').textContent=this.value"></div><label class="switch"><input type="checkbox" name="del" role="switch"><i></i><span>이 판서봇 삭제</span></label>`,async el=>{
     if(el.del.checked){list.splice(list.indexOf(it),1);return}
-    it.text=el.text.value.replace(/\s+$/,'');it.show=el.show.value});
+    it.text=el.text.value.replace(/\s+$/,'');it.show=el.show.value;const h=Number(el.hue.value),br=Number(el.bright.value);if(h)it.hue=h;else delete it.hue;if(br!==100)it.bright=br;else delete it.bright});
 }
 function botEditors(){
   document.querySelectorAll('.pk-edit').forEach(x=>x.remove());
