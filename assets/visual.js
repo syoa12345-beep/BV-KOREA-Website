@@ -14,27 +14,16 @@ function travel(from,to){if(!from.length)return;to.push(last);last=from.pop();da
 const undo=()=>travel(past,future),redo=()=>travel(future,past);
 document.addEventListener('keydown',e=>{if(box.hidden||!(e.ctrlKey||e.metaKey)||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable||box.ownerDocument.querySelector('dialog[open]'))return;const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();redo()}});
 const status=(t,isBad)=>{message=t;bad=!!isBad;const s=box.querySelector('#vStatus');if(s){s.textContent=t;s.className='status'+(bad?' danger':'')}};
-const close=()=>{const pe=document.querySelector('.pk-edit');if(pe)pe.remove();box.hidden=true;document.body.style.overflow=''};
+const close=()=>{document.querySelectorAll('.pk-edit').forEach(x=>x.remove());box.hidden=true;document.body.style.overflow=''};
 const open=()=>{render();box.hidden=false;document.body.style.overflow='hidden'};
 function render(){
   if(!data)return;
   if(view&&data.programs[view])return renderDetailEditor(view);
   view='';box.querySelector('.v-panel')?.remove();
   box.dataset.view='home';
-  // 분홍이: 첫 화면 편집 중에 잡고 끌어 옮기면 모든 화면에서 그 자리에 뜹니다
-  if(window.BV_PK){if(!document.getElementById('pkCss')){const st=document.createElement('style');st.id='pkCss';st.textContent=BV_PK.css+'#pk.pk-edit{outline:2px dashed #7de3f4;outline-offset:6px;cursor:grab;touch-action:none;z-index:99999}#pk.pk-edit #pkt{display:block!important}';document.head.appendChild(st)}
-    const old=document.querySelector('.pk-edit');if(old)old.remove();
-    const k=BV_PK.make();k.classList.add('pk-edit');k.title='잡고 끌어서 옮기세요';BV_PK.place(k,data.page.mascot);
-    k.querySelector('#pkt').textContent='끌어서 원하는 곳에 놓으세요 · 저장하면 반영됩니다';
-    const put=()=>{const m=data.page.mascot;if(m&&m.mode==='page')BV_PK.place(k,m,m.y-box.scrollTop);else BV_PK.place(k,m)};
-    put();box.addEventListener('scroll',put);
-    k.onpointerdown=e=>{e.preventDefault();k.setPointerCapture(e.pointerId);const mv=ev=>{const x=Math.max(0,Math.min(98,(ev.clientX-k.offsetWidth/2)/innerWidth*100)),y=Math.max(0,ev.clientY-k.offsetHeight/2+box.scrollTop);data.page.mascot={...(data.page.mascot||{}),mode:'page',x:Math.round(x*10)/10,y:Math.round(y)};put()};const up=()=>{k.removeEventListener('pointermove',mv);k.removeEventListener('pointerup',up);setDirty();status('분홍이 위치를 바꿨습니다. 「저장」을 눌러 주세요.')};k.addEventListener('pointermove',mv);k.addEventListener('pointerup',up)};
-    const g=document.createElement('span');g.title='끌어서 크기 조절 (분홍이 위에서 마우스 휠도 됩니다)';g.textContent='⇲';g.style.cssText='position:absolute;left:-16px;bottom:-16px;width:32px;height:32px;line-height:30px;text-align:center;font-size:18px;color:#06121a;border-radius:8px;background:#7de3f4;border:2px solid #fff;cursor:nesw-resize;z-index:5;touch-action:none';k.appendChild(g);
-    g.onpointerdown=e=>{e.preventDefault();e.stopPropagation();g.setPointerCapture(e.pointerId);const w0=k.offsetWidth,x0=e.clientX,y0=e.clientY;const mv=ev=>{const s=Math.round(Math.max(50,Math.min(500,w0-(ev.clientX-x0)/1+(ev.clientY-y0)*0)));data.page.mascot={...(data.page.mascot||{r:2,b:3}),s};put()};const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);setDirty();status('분홍이 크기를 바꿨습니다. 「저장」을 눌러 주세요.')};g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up)};
-    k.onwheel=e=>{e.preventDefault();const s=Math.round(Math.max(50,Math.min(500,k.offsetWidth*(e.deltaY<0?1.08:.92))));data.page.mascot={...(data.page.mascot||{r:2,b:3}),s};put();setDirty()};
-    document.body.appendChild(k)}
+  botEditors();
   const top=box.scrollTop;
-  box.innerHTML=`<header class="wrap topbar"><span class="brand">BV <span>KOREA</span></span><nav class="nav"><span>PROGRAMS</span><span>관리자 (고치는 중)</span></nav></header><main class="wrap"><section class="hero"><div class="kicker">INDEPENDENT SOFTWARE STUDIO</div><h1>Tools made for<br><span style="color:var(--cyan)">your workflow.</span></h1><p data-intro-edit data-edit="intro">${esc(data.intro||'소개 문구를 입력하세요')}</p></section><section><div class="section-head"><div><div class="kicker">OUR SOFTWARE</div><h2>프로그램</h2></div><p>제품을 선택해 상세 정보와 다운로드를 확인하세요.</p></div><div class="cards">${sortedPrograms(data,true).map(([id,p])=>{const img=previews[p.image]||safeImg(p.image);return `<div class="program-card" data-id="${esc(id)}"><div style="display:flex;justify-content:flex-end;gap:6px"><button type="button" class="pill pill-btn" data-move="-1" aria-label="앞으로 옮기기">◀</button><button type="button" class="pill pill-btn" data-move="1" aria-label="뒤로 옮기기">▶</button></div><div class="symbol${img?' has-img':''}" data-edit="image" title="아이콘 바꾸기">${img?`<img src="${esc(img)}" alt="">`:esc(p.symbol||'BV')}</div><div class="eyebrow">${esc(p.eyebrow||'SOFTWARE')}${p.visible===false?' · 비공개':''}</div><h3 data-edit="name">${esc(p.name)}</h3><p data-edit="description">${esc(p.description||'소개 문구를 입력하세요')}</p><button type="button" class="card-bottom btn" data-detail>${p.detail===false?'＋ 상세 페이지 만들기':'상세 페이지 꾸미기 ↗'}</button></div>`}).join('')}<button type="button" class="program-card v-add">＋ 새 프로그램</button></div></section></main><footer class="wrap footer"><span>© BV KOREA · SOFTWARE STUDIO</span><span>Independent tools. Thoughtful workflow.</span></footer><div class="v-bar"><button type="button" class="btn primary" id="vSave">저장</button><button type="button" class="btn" id="vPreview">👁 미리보기</button><button type="button" class="btn" id="vUndo" ${past.length?'':'disabled'}>↶ 되돌리기</button><button type="button" class="btn" id="vRedo" ${future.length?'':'disabled'}>↷ 다시 실행</button><button type="button" class="btn primary" id="vCard">＋ 빈 카드</button><button type="button" class="btn" data-addblock="text">＋ 글</button><button type="button" class="btn" data-addblock="image">＋ 사진</button><button type="button" class="btn" data-addblock="youtube">＋ 유튜브</button><button type="button" class="btn" id="vStyle">꾸미기</button><button type="button" class="btn" id="vBg">바탕</button><button type="button" class="btn" id="vMusic">🎵 배경음</button><button type="button" class="btn" id="vCards">카드 전체</button><button type="button" class="btn" id="vClose">자세한 관리 (삭제·상세 설명)</button><span id="vStatus" role="status" class="status${bad?' danger':''}">${esc(message)}</span></div><input type="file" id="vFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>`;
+  box.innerHTML=`<header class="wrap topbar"><span class="brand">BV <span>KOREA</span></span><nav class="nav"><span>PROGRAMS</span><span>관리자 (고치는 중)</span></nav></header><main class="wrap"><section class="hero"><div class="kicker">INDEPENDENT SOFTWARE STUDIO</div><h1>Tools made for<br><span style="color:var(--cyan)">your workflow.</span></h1><p data-intro-edit data-edit="intro">${esc(data.intro||'소개 문구를 입력하세요')}</p></section><section><div class="section-head"><div><div class="kicker">OUR SOFTWARE</div><h2>프로그램</h2></div><p>제품을 선택해 상세 정보와 다운로드를 확인하세요.</p></div><div class="cards">${sortedPrograms(data,true).map(([id,p])=>{const img=previews[p.image]||safeImg(p.image);return `<div class="program-card" data-id="${esc(id)}"><div style="display:flex;justify-content:flex-end;gap:6px"><button type="button" class="pill pill-btn" data-move="-1" aria-label="앞으로 옮기기">◀</button><button type="button" class="pill pill-btn" data-move="1" aria-label="뒤로 옮기기">▶</button></div><div class="symbol${img?' has-img':''}" data-edit="image" title="아이콘 바꾸기">${img?`<img src="${esc(img)}" alt="">`:esc(p.symbol||'BV')}</div><div class="eyebrow">${esc(p.eyebrow||'SOFTWARE')}${p.visible===false?' · 비공개':''}</div><h3 data-edit="name">${esc(p.name)}</h3><p data-edit="description">${esc(p.description||'소개 문구를 입력하세요')}</p><button type="button" class="card-bottom btn" data-detail>${p.detail===false?'＋ 상세 페이지 만들기':'상세 페이지 꾸미기 ↗'}</button></div>`}).join('')}<button type="button" class="program-card v-add">＋ 새 프로그램</button></div></section></main><footer class="wrap footer"><span>© BV KOREA · SOFTWARE STUDIO</span><span>Independent tools. Thoughtful workflow.</span></footer><div class="v-bar"><button type="button" class="btn primary" id="vSave">저장</button><button type="button" class="btn" id="vPreview">👁 미리보기</button><button type="button" class="btn" id="vUndo" ${past.length?'':'disabled'}>↶ 되돌리기</button><button type="button" class="btn" id="vRedo" ${future.length?'':'disabled'}>↷ 다시 실행</button><button type="button" class="btn primary" id="vCard">＋ 빈 카드</button><button type="button" class="btn primary" id="vBot">🤖 판서봇 추가</button><button type="button" class="btn" data-addblock="text">＋ 글</button><button type="button" class="btn" data-addblock="image">＋ 사진</button><button type="button" class="btn" data-addblock="youtube">＋ 유튜브</button><button type="button" class="btn" id="vStyle">꾸미기</button><button type="button" class="btn" id="vBg">바탕</button><button type="button" class="btn" id="vMusic">🎵 배경음</button><button type="button" class="btn" id="vCards">카드 전체</button><button type="button" class="btn" id="vClose">자세한 관리 (삭제·상세 설명)</button><span id="vStatus" role="status" class="status${bad?' danger':''}">${esc(message)}</span></div><input type="file" id="vFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>`;
   decorate();
   box.querySelector('#vUndo').onclick=undo;box.querySelector('#vRedo').onclick=redo;box.querySelector('#vPreview').onclick=()=>preview();
   box.scrollTop=top;
@@ -63,8 +52,44 @@ function decorate(){
     tools.querySelector('[data-a=del]').onclick=()=>{if(confirm('이 칸을 삭제할까요?')){page().blocks.splice(i,1);changed()}}});
   canvasTools();
   box.querySelectorAll('[data-addblock]').forEach(b=>b.onclick=()=>editBlock(b.dataset.addblock));
-  const vc=box.querySelector('#vCard');if(vc)vc.onclick=addCard;box.querySelector('#vStyle').onclick=editStyle;box.querySelector('#vBg').onclick=editBackground;box.querySelector('#vMusic').onclick=editMusic;box.querySelector('#vCards').onclick=editCards;
+  const vc=box.querySelector('#vCard');if(vc)vc.onclick=addCard;const vb=box.querySelector('#vBot');if(vb)vb.onclick=addBot;box.querySelector('#vStyle').onclick=editStyle;box.querySelector('#vBg').onclick=editBackground;box.querySelector('#vMusic').onclick=editMusic;box.querySelector('#vCards').onclick=editCards;
 }
+// ---- 판서봇 아이템: 골라서 추가 → 끌어 옮기기·크기 조절·누르면 말풍선 글 수정 ----
+function botList(){const pg=data.page;if(!Array.isArray(pg.bots)){pg.bots=BV_PK.items(data).map(x=>({...x}));delete pg.mascot}return pg.bots}
+function addBot(){
+  if(!window.BV_PK)return;
+  const cards=Object.entries(BV_PK.bots).map(([k,b],i)=>`<label class="bot-pick"><input type="radio" name="bot" value="${k}" ${i===0?'checked':''}>${b.svg}<span>${esc(b.name)}</span></label>`).join('');
+  modal(`<h2>판서봇 고르기</h2><div class="bot-grid">${cards}</div><p class="admin-note">고른 판서봇이 화면에 나옵니다. 끌어서 자리를 정하고, 누르면 말풍선 글을 고칠 수 있습니다.</p>`,async el=>{
+    const k=el.bot.value,b=BV_PK.bots[k];if(!b)throw Error('판서봇을 골라 주세요.');
+    botList().push({id:'bot'+Date.now().toString(36),bot:k,text:b.text,show:'home',mode:'page',x:34,y:Math.round(box.scrollTop+260),s:130});
+    status('판서봇을 넣었습니다. 끌어서 자리를 정하고 「저장」을 누르세요.')});
+}
+function editBot(it){
+  const list=botList();
+  modal(`<h2>${esc(BV_PK.bots[it.bot].name)} · 말풍선</h2><div class="field"><label>말풍선 글 (줄바꿈 가능, 비우면 말풍선 없음)</label><textarea name="text" rows="6" style="min-height:140px">${esc(it.text||'')}</textarea></div><div class="field"><label>어디에 보일까요</label><select name="show"><option value="home" ${it.show==='home'?'selected':''}>첫 화면에만</option><option value="all" ${it.show!=='home'?'selected':''}>모든 화면</option></select></div><label class="switch"><input type="checkbox" name="del" role="switch"><i></i><span>이 판서봇 삭제</span></label>`,async el=>{
+    if(el.del.checked){list.splice(list.indexOf(it),1);return}
+    it.text=el.text.value.replace(/\s+$/,'');it.show=el.show.value});
+}
+function botEditors(){
+  document.querySelectorAll('.pk-edit').forEach(x=>x.remove());
+  if(!window.BV_PK)return;
+  if(!document.getElementById('pkCss')){const st=document.createElement('style');st.id='pkCss';st.textContent=BV_PK.css+'.bvbot.pk-edit{outline:2px dashed #7de3f4;outline-offset:6px;cursor:grab;touch-action:none;z-index:99999}.bvbot.pk-edit .pkt{display:block!important}.bot-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.bot-pick{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:2px solid #2c3b52;border-radius:12px;cursor:pointer;font-size:13px}.bot-pick svg{width:64px;height:auto}.bot-pick input{position:absolute;opacity:0}.bot-pick:has(input:checked){border-color:#7de3f4;background:#13263a}@media(max-width:600px){.bot-grid{grid-template-columns:repeat(3,1fr)}}';document.head.appendChild(st)}
+  const list=botList();
+  list.forEach(it=>{
+    const k=BV_PK.make(it);k.classList.add('pk-edit');k.title='잡고 끌어서 옮기고, 누르면 말풍선 글을 고칩니다';
+    const put=()=>{if(it.mode==='page')BV_PK.place(k,it,it.y-box.scrollTop);else BV_PK.place(k,it)};
+    put();box.addEventListener('scroll',put);
+    let moved=false;
+    k.onpointerdown=e=>{e.preventDefault();k.setPointerCapture(e.pointerId);moved=false;const x0=e.clientX,y0=e.clientY;
+      const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<5)return;moved=true;it.mode='page';delete it.r;delete it.b;it.x=Math.round(Math.max(0,Math.min(98,(ev.clientX-k.offsetWidth/2)/innerWidth*100))*10)/10;it.y=Math.round(Math.max(0,ev.clientY-k.offsetHeight/2+box.scrollTop));put()};
+      const up=()=>{k.removeEventListener('pointermove',mv);k.removeEventListener('pointerup',up);if(moved){setDirty();status('판서봇 위치를 바꿨습니다. 「저장」을 눌러 주세요.')}else editBot(it)};
+      k.addEventListener('pointermove',mv);k.addEventListener('pointerup',up)};
+    const g=document.createElement('span');g.textContent='⇲';g.title='끌어서 크기 조절 (판서봇 위에서 마우스 휠도 됩니다)';g.style.cssText='position:absolute;left:-16px;bottom:-16px;width:32px;height:32px;line-height:30px;text-align:center;font-size:18px;color:#06121a;border-radius:8px;background:#7de3f4;border:2px solid #fff;cursor:nesw-resize;z-index:5;touch-action:none';k.appendChild(g);
+    g.onpointerdown=e=>{e.preventDefault();e.stopPropagation();g.setPointerCapture(e.pointerId);const w0=k.offsetWidth,x0=e.clientX;const mv=ev=>{it.s=Math.round(Math.max(50,Math.min(500,w0-(ev.clientX-x0))));put()};const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);setDirty();status('판서봇 크기를 바꿨습니다. 「저장」을 눌러 주세요.')};g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up)};
+    k.onwheel=e=>{e.preventDefault();it.s=Math.round(Math.max(50,Math.min(500,k.offsetWidth*(e.deltaY<0?1.08:.92))));put();setDirty()};
+    document.body.appendChild(k)});
+}
+
 // ---- 빈 카드: 글은 바로 쓰고, 위 손잡이로 옮기고, 모서리로 크기 조절 ----
 function addCard(){
   // 한 줄에 3개씩 차례로 놓습니다
@@ -196,7 +221,7 @@ function detailPhotos(p){const list=p.gallery||[];const dlg=modal(`<h2>${esc(p.n
 // 상세 페이지 편집 화면 (실제 상세 페이지와 같은 순서)
 function renderDetailEditor(id){
   box.dataset.view='detail';
-  const pe=document.querySelector('.pk-edit');if(pe)pe.remove();
+  document.querySelectorAll('.pk-edit').forEach(x=>x.remove());
   if(data.programs[id].blank)return renderBlankEditor(id);
   const p=data.programs[id],top=box.scrollTop,img=previews[p.image]||safeImg(p.image),vid=ytId(p.youtube);
   const b=(act,text)=>`<button type="button" class="pill pill-btn" data-d="${act}">${text}</button>`;
