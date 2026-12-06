@@ -74,7 +74,10 @@
         "📤 WEBM·MP4 영상 내보내기",
         "🎚 마스터링: 음원 자동 마스터링과 이퀄라이저",
         "🔴 실시간 녹화: 화면·마이크·컴퓨터 소리"
-      ]
+      ],
+      "badge": "회원전용",
+      "badgeShape": "pill",
+      "badgeAt": "rt"
     },
     "bv-panseo": {
       "name": "BV PANSEO",
@@ -394,7 +397,10 @@
       ],
       "order": 5,
       "notice": "※ Windows 전용 · 구독자 전용",
-      "highlight": "\"혼자 작업해도 심심하지 않게.\""
+      "highlight": "\"혼자 작업해도 심심하지 않게.\"",
+      "badge": "회원전용",
+      "badgeShape": "pill",
+      "badgeAt": "rt"
     }
   },
   "page": {
