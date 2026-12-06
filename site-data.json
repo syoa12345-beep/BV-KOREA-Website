@@ -327,23 +327,74 @@
       "visible": true,
       "detail": true,
       "version": "",
-      "platforms": "",
-      "description": "BV PANSEO PRO · 안내 준비 중",
-      "longDescription": "BV PANSEO PRO 안내를 준비하고 있습니다.",
+      "platforms": "Windows",
+      "description": "설명하고, 녹화하고, 일정까지 챙기는 내 화면 속 친구",
+      "longDescription": "설명하고, 녹화하고, 일정까지 챙기는 내 화면 속 친구\n\n강의·설명 영상을 만들 때도, 하루 일을 챙길 때도 프로그램 하나면 됩니다.",
       "repository": "",
       "youtube": "",
-      "features": [],
+      "features": [
+        "💜 PRO 전용, 판서봇",
+        "캐릭터 10종 · 목소리 10종 · 모션 23가지",
+        "점심 라면, 오후 커피, 밤 인사까지 시간 모션",
+        "봇을 누르면 동그랗게 펼쳐지는 단추",
+        "끌어서 원하는 자리에 두기"
+      ],
       "versions": [
         {
           "type": "link",
           "label": "다운로드",
           "url": "",
-          "note": "준비 중",
+          "note": "구독자 전용 · 준비 중",
           "version": ""
         }
       ],
-      "blocks": [],
-      "order": 5
+      "blocks": [
+        {
+          "type": "text",
+          "id": "pro0",
+          "col": 33,
+          "align": "left",
+          "text": "✏️ 화면 판서\n· 어떤 화면 위에도 바로 쓰고 그리기\n· 마우스 위치 강조와 클릭 반짝임\n· 여러 대의 모니터에서 사용"
+        },
+        {
+          "type": "text",
+          "id": "pro1",
+          "col": 33,
+          "align": "left",
+          "text": "📸 캡처\n· 원하는 영역만 콕 집어서\n· 긴 화면은 스크롤 캡처\n· 잠시 뒤 찍는 지연 캡처\n· 찍은 그림에 화살표·글씨 바로 넣기"
+        },
+        {
+          "type": "text",
+          "id": "pro2",
+          "col": 33,
+          "align": "left",
+          "text": "🎬 녹화\n· 원하는 영역을 테두리로 지정\n· 3-2-1 카운트다운\n· 시간을 정해 자동 종료"
+        },
+        {
+          "type": "text",
+          "id": "pro3",
+          "col": 33,
+          "align": "left",
+          "text": "📝 메모 · 📅 달력\n· 바탕화면 메모 스티커, 쓰는 대로 자동 저장\n· 날짜별 메모·알람 개수가 한눈에\n· 메모 실시간 연동"
+        },
+        {
+          "type": "text",
+          "id": "pro4",
+          "col": 33,
+          "align": "left",
+          "text": "🔔 알람\n· 단어를 골라 말하는 알람 만들기\n· 판서봇 목소리로도 설정\n· 10분 뒤 다시 알림"
+        },
+        {
+          "type": "text",
+          "id": "pro5",
+          "col": 33,
+          "align": "left",
+          "text": "🖼 VIEW · 🎵 BV AUDIO\n· 사진이 자동으로 바뀌는 앨범\n· 메탈·금색·나무 등 액자 선택\n· 앰프·파형·원형 세 가지 오디오"
+        }
+      ],
+      "order": 5,
+      "notice": "※ Windows 전용 · 구독자 전용",
+      "highlight": "\"혼자 작업해도 심심하지 않게.\""
     }
   },
   "page": {
