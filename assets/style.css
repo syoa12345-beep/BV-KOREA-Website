@@ -112,3 +112,27 @@ main .blk-row,.blk-row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-sta
 label.switch.plain{margin-top:10px;font-weight:400;font-size:13px}
 label.switch.plain span::after,label.switch.plain input:checked~span::after{content:none}
 [data-pwbox][hidden]{display:none}
+
+/* 빈 카드 */
+.bcard{position:relative;display:flex;flex-direction:column;gap:14px;overflow:hidden;padding:20px;border:1px solid var(--line);border-radius:22px;background:var(--panel)}
+.bcard img{display:block;height:auto;border-radius:14px;align-self:center}
+.bcard-text{position:relative;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;min-width:0}
+.bcard-left,.bcard-right{flex-direction:row;align-items:flex-start}
+.bcard-right{flex-direction:row-reverse}
+.bcard-left img,.bcard-right img{align-self:flex-start;flex:none}
+.bcard-left .bcard-text,.bcard-right .bcard-text{flex:1}
+.bcard-bg>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38;border-radius:0}
+.bcard-bg .bcard-text{text-shadow:0 1px 4px #000c}
+@media(max-width:600px){.bcard-left,.bcard-right{flex-direction:column}.bcard-left img,.bcard-right img{align-self:center;width:100%!important}}
+.page-card{position:relative}
+.bcard-bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px;font-size:12px}
+.bcard-bar button,.bcard-move{padding:5px 10px;border:1px solid #4b6584;border-radius:999px;background:#101a2a;color:#cfe8f5;font:inherit;cursor:pointer}
+.bcard-bar button.on{background:#7de3f4;color:#06121a;font-weight:800}
+.bcard-move{cursor:move;touch-action:none;background:#1d3a55;font-weight:800;user-select:none}
+.bcard-bar input[type=range]{width:90px;vertical-align:middle}
+.bcard-grip{position:absolute;right:-8px;bottom:-8px;width:22px;height:22px;border-radius:6px;background:#7de3f4;border:2px solid #fff;cursor:nwse-resize;touch-action:none;z-index:4}
+.page-card .bcard-text.v-live{flex:1;min-height:3em}
+@media(min-width:900px){#visualPanel main>.page-card.page-float>.bcard-bar{position:absolute;left:0;bottom:100%;width:max-content;max-width:640px}#visualPanel main>.page-card:focus-within,#visualPanel main>.page-card:hover{z-index:6}}
+
+.card-board{display:flex;flex-direction:column;gap:20px;margin:24px 0 40px}
+@media(min-width:900px){.card-board{display:block;position:relative}.card-board>.page-float{position:absolute;left:var(--x);top:var(--y);width:var(--w)}#visualPanel .card-board{margin-top:80px;min-height:120px}#visualPanel .card-board>.page-card>.bcard-bar{position:absolute;left:0;bottom:100%;width:max-content;max-width:640px}#visualPanel .card-board>.page-card:focus-within,#visualPanel .card-board>.page-card:hover{z-index:6}}

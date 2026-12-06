@@ -21,7 +21,7 @@ function render(){
   if(view&&data.programs[view])return renderDetailEditor(view);
   view='';box.querySelector('.v-panel')?.remove();
   const top=box.scrollTop;
-  box.innerHTML=`<header class="wrap topbar"><span class="brand">BV <span>KOREA</span></span><nav class="nav"><span>PROGRAMS</span><span>관리자 (고치는 중)</span></nav></header><main class="wrap"><section class="hero"><div class="kicker">INDEPENDENT SOFTWARE STUDIO</div><h1>Tools made for<br><span style="color:var(--cyan)">your workflow.</span></h1><p data-intro-edit data-edit="intro">${esc(data.intro||'소개 문구를 입력하세요')}</p></section><section><div class="section-head"><div><div class="kicker">OUR SOFTWARE</div><h2>프로그램</h2></div><p>제품을 선택해 상세 정보와 다운로드를 확인하세요.</p></div><div class="cards">${sortedPrograms(data,true).map(([id,p])=>{const img=previews[p.image]||safeImg(p.image);return `<div class="program-card" data-id="${esc(id)}"><div style="display:flex;justify-content:flex-end;gap:6px"><button type="button" class="pill pill-btn" data-move="-1" aria-label="앞으로 옮기기">◀</button><button type="button" class="pill pill-btn" data-move="1" aria-label="뒤로 옮기기">▶</button></div><div class="symbol${img?' has-img':''}" data-edit="image" title="아이콘 바꾸기">${img?`<img src="${esc(img)}" alt="">`:esc(p.symbol||'BV')}</div><div class="eyebrow">${esc(p.eyebrow||'SOFTWARE')}${p.visible===false?' · 비공개':''}</div><h3 data-edit="name">${esc(p.name)}</h3><p data-edit="description">${esc(p.description||'소개 문구를 입력하세요')}</p><button type="button" class="card-bottom btn" data-detail>${p.detail===false?'＋ 상세 페이지 만들기':'상세 페이지 꾸미기 ↗'}</button></div>`}).join('')}<button type="button" class="program-card v-add">＋ 새 프로그램</button></div></section></main><footer class="wrap footer"><span>© BV KOREA · SOFTWARE STUDIO</span><span>Independent tools. Thoughtful workflow.</span></footer><div class="v-bar"><button type="button" class="btn primary" id="vSave">저장</button><button type="button" class="btn" id="vPreview">👁 미리보기</button><button type="button" class="btn" id="vUndo" ${past.length?'':'disabled'}>↶ 되돌리기</button><button type="button" class="btn" id="vRedo" ${future.length?'':'disabled'}>↷ 다시 실행</button><button type="button" class="btn" data-addblock="text">＋ 글</button><button type="button" class="btn" data-addblock="image">＋ 사진</button><button type="button" class="btn" data-addblock="youtube">＋ 유튜브</button><button type="button" class="btn" id="vStyle">꾸미기</button><button type="button" class="btn" id="vBg">바탕</button><button type="button" class="btn" id="vMusic">🎵 배경음</button><button type="button" class="btn" id="vCards">카드 전체</button><button type="button" class="btn" id="vClose">자세한 관리 (삭제·상세 설명)</button><span id="vStatus" role="status" class="status${bad?' danger':''}">${esc(message)}</span></div><input type="file" id="vFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>`;
+  box.innerHTML=`<header class="wrap topbar"><span class="brand">BV <span>KOREA</span></span><nav class="nav"><span>PROGRAMS</span><span>관리자 (고치는 중)</span></nav></header><main class="wrap"><section class="hero"><div class="kicker">INDEPENDENT SOFTWARE STUDIO</div><h1>Tools made for<br><span style="color:var(--cyan)">your workflow.</span></h1><p data-intro-edit data-edit="intro">${esc(data.intro||'소개 문구를 입력하세요')}</p></section><section><div class="section-head"><div><div class="kicker">OUR SOFTWARE</div><h2>프로그램</h2></div><p>제품을 선택해 상세 정보와 다운로드를 확인하세요.</p></div><div class="cards">${sortedPrograms(data,true).map(([id,p])=>{const img=previews[p.image]||safeImg(p.image);return `<div class="program-card" data-id="${esc(id)}"><div style="display:flex;justify-content:flex-end;gap:6px"><button type="button" class="pill pill-btn" data-move="-1" aria-label="앞으로 옮기기">◀</button><button type="button" class="pill pill-btn" data-move="1" aria-label="뒤로 옮기기">▶</button></div><div class="symbol${img?' has-img':''}" data-edit="image" title="아이콘 바꾸기">${img?`<img src="${esc(img)}" alt="">`:esc(p.symbol||'BV')}</div><div class="eyebrow">${esc(p.eyebrow||'SOFTWARE')}${p.visible===false?' · 비공개':''}</div><h3 data-edit="name">${esc(p.name)}</h3><p data-edit="description">${esc(p.description||'소개 문구를 입력하세요')}</p><button type="button" class="card-bottom btn" data-detail>${p.detail===false?'＋ 상세 페이지 만들기':'상세 페이지 꾸미기 ↗'}</button></div>`}).join('')}<button type="button" class="program-card v-add">＋ 새 프로그램</button></div></section></main><footer class="wrap footer"><span>© BV KOREA · SOFTWARE STUDIO</span><span>Independent tools. Thoughtful workflow.</span></footer><div class="v-bar"><button type="button" class="btn primary" id="vSave">저장</button><button type="button" class="btn" id="vPreview">👁 미리보기</button><button type="button" class="btn" id="vUndo" ${past.length?'':'disabled'}>↶ 되돌리기</button><button type="button" class="btn" id="vRedo" ${future.length?'':'disabled'}>↷ 다시 실행</button><button type="button" class="btn primary" id="vCard">＋ 빈 카드</button><button type="button" class="btn" data-addblock="text">＋ 글</button><button type="button" class="btn" data-addblock="image">＋ 사진</button><button type="button" class="btn" data-addblock="youtube">＋ 유튜브</button><button type="button" class="btn" id="vStyle">꾸미기</button><button type="button" class="btn" id="vBg">바탕</button><button type="button" class="btn" id="vMusic">🎵 배경음</button><button type="button" class="btn" id="vCards">카드 전체</button><button type="button" class="btn" id="vClose">자세한 관리 (삭제·상세 설명)</button><span id="vStatus" role="status" class="status${bad?' danger':''}">${esc(message)}</span></div><input type="file" id="vFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>`;
   decorate();
   box.querySelector('#vUndo').onclick=undo;box.querySelector('#vRedo').onclick=redo;box.querySelector('#vPreview').onclick=()=>preview();
   box.scrollTop=top;
@@ -43,13 +43,53 @@ function decorate(){
   applyPage(box,data,previews);
   for(const [key,sel] of Object.entries(PAGE_TEXTS)){const el=box.querySelector(sel);if(!el)continue;el.dataset.edit=key;el.onclick=()=>{const holder={[key]:el.textContent};editText(el,holder,key,v=>{page().texts[key]=v;changed()})}}
   box.querySelectorAll('.page-block').forEach(el=>{const i=Number(el.dataset.block),b=data.page.blocks[i];
+    if(b.type==='card')return cardTools(el,b,i);
     if(b.mode==='background')el.textContent='🖼 배경 사진';const tools=document.createElement('div');tools.style.cssText='display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px;font-size:12px';tools.innerHTML=`<button type="button" class="pill pill-btn" data-a="edit">고치기</button><button type="button" class="pill pill-btn" data-a="del">삭제</button>`;el.prepend(tools);
     tools.querySelector('[data-a=edit]').onclick=()=>editBlock(b.type,i);
     tools.querySelector('[data-a=del]').onclick=()=>{if(confirm('이 칸을 삭제할까요?')){page().blocks.splice(i,1);changed()}}});
   canvasTools();
   box.querySelectorAll('[data-addblock]').forEach(b=>b.onclick=()=>editBlock(b.dataset.addblock));
-  box.querySelector('#vStyle').onclick=editStyle;box.querySelector('#vBg').onclick=editBackground;box.querySelector('#vMusic').onclick=editMusic;box.querySelector('#vCards').onclick=editCards;
+  const vc=box.querySelector('#vCard');if(vc)vc.onclick=addCard;box.querySelector('#vStyle').onclick=editStyle;box.querySelector('#vBg').onclick=editBackground;box.querySelector('#vMusic').onclick=editMusic;box.querySelector('#vCards').onclick=editCards;
 }
+// ---- 빈 카드: 글은 바로 쓰고, 위 손잡이로 옮기고, 모서리로 크기 조절 ----
+function addCard(){
+  // 한 줄에 3개씩 차례로 놓습니다
+  const p=page(),cards=p.blocks.filter(b=>b.type==='card'&&b.pos),n=cards.length,col=n%3;
+  const y=col?cards[n-1].pos.y:cards.reduce((m,b)=>Math.max(m,b.pos.y+(Number(b.h)||200)+20),0);
+  const id='c'+Date.now().toString(36);p.blocks.push({type:'card',id,where:'bottom',text:'',imgPos:'top',h:220,pos:{x:col*34,y,w:32}});
+  changed();const el=box.querySelector(`[data-card="${id}"]`);if(el){el.scrollIntoView({block:'center'});el.querySelector('.bcard-text').focus()}
+  status('빈 카드를 만들었습니다. 카드를 눌러 글을 쓰고, 「저장」하세요.');
+}
+function cardTools(el,b,i){
+  el.dataset.card=b.id;if(!b.pos)b.pos={x:0,y:0,w:32};
+  const card=el.querySelector('.bcard'),text=el.querySelector('.bcard-text');
+  text.dataset.hint='여기를 누르고 글을 쓰세요';live(text,()=>{b.text=readText(text).replace(/\s+$/,'')});
+  const bar=document.createElement('div');bar.className='bcard-bar';
+  bar.innerHTML=`<span class="bcard-move" title="잡고 끌면 카드가 움직입니다">✥ 잡고 끌기</span><button type="button" data-c="photo">${b.src?'사진 바꾸기':'＋ 사진'}</button>${b.src?`${[['top','위'],['left','왼쪽'],['right','오른쪽'],['bg','바탕']].map(([v,t])=>`<button type="button" data-at="${v}" class="${(b.imgPos||'top')===v?'on':''}">${t}</button>`).join('')}${b.imgPos==='bg'?'':`<label>사진 크기 <input type="range" min="10" max="100" step="5" value="${Number(b.imgW)||(b.imgPos==='left'||b.imgPos==='right'?40:100)}"></label>`}<button type="button" data-c="nophoto">사진 빼기</button>`:''}<button type="button" data-c="del">카드 삭제</button>`;
+  el.prepend(bar);
+  const grip=document.createElement('span');grip.className='bcard-grip';grip.title='끌어서 크기 조절';el.appendChild(grip);
+  const again=()=>{const at=box.scrollTop;changed();box.scrollTop=at};
+  const file=document.createElement('input');file.type='file';file.accept='image/png,image/jpeg,image/webp,image/gif';file.hidden=true;bar.appendChild(file);
+  file.onchange=async()=>{const f=file.files[0];if(!f)return;status('사진 올리는 중…');try{b.src=await putImage(f,'card');again();status('사진을 넣었습니다. 「저장」을 눌러 주세요.')}catch(e){status('사진 올리기 실패: '+e.message,true)}};
+  bar.querySelector('[data-c=photo]').onclick=()=>file.click();
+  bar.querySelectorAll('[data-at]').forEach(x=>x.onclick=()=>{b.imgPos=x.dataset.at;delete b.imgW;again()});
+  const range=bar.querySelector('input[type=range]');
+  if(range){range.oninput=()=>{b.imgW=Number(range.value);const im=card.querySelector('img');if(im)im.style.width=b.imgW+'%';setDirty()};range.onchange=again}
+  const no=bar.querySelector('[data-c=nophoto]');if(no)no.onclick=()=>{delete b.src;delete b.imgW;b.imgPos='top';again()};
+  bar.querySelector('[data-c=del]').onclick=()=>{if(confirm('이 카드를 삭제할까요?')){page().blocks.splice(i,1);again()}};
+  const drag=(e,resize)=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();
+    if(innerWidth<900)return status('옮기기와 크기 조절은 PC처럼 넓은 화면에서 할 수 있습니다.',true);
+    document.activeElement&&document.activeElement.blur();
+    const m=el.parentNode.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,from={...b.pos},h=card.offsetHeight,r=v=>Math.round(v*10)/10;let next=null,nh=null;
+    const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!next&&Math.hypot(dx,dy)<4)return;const px=dx/m.width*100;
+      if(resize){next={...from,w:r(Math.min(100-from.x,Math.max(15,from.w+px)))};nh=Math.round(Math.min(2000,Math.max(80,h+dy)));card.style.minHeight=nh+'px'}
+      else next={...from,x:r(Math.min(100-from.w,Math.max(0,from.x+px))),y:Math.round(Math.max(0,from.y+dy))};
+      floatAt(el,next)};
+    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(next){b.pos=next;if(nh)b.h=nh;again()}};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)};
+  bar.querySelector('.bcard-move').onpointerdown=e=>drag(e,false);grip.onpointerdown=e=>drag(e,true);
+}
+
 // 요소를 잡고 끌면 이동, 누르면 색상창, 두 번 누르면 글 고치기
 let selected='';
 const itemOf=key=>{const it=page().items||(page().items={});return it[key]||(it[key]={})};
@@ -129,7 +169,7 @@ function sizeGrip(key,el){
     addEventListener('pointermove',mv);addEventListener('pointerup',up)};
 }
 document.addEventListener('keydown',e=>{
-  if(box.hidden||view||!selected||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
+  if(box.hidden||view||!selected||e.target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
   const step=e.shiftKey?10:1,move={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
   if(move){e.preventDefault();if(isFree(selected)){const b=page().blocks[blockIndex(selected)];b.pos={...b.pos,x:Math.min(90,Math.max(0,Math.round((b.pos.x+move[0]/11.6)*10)/10)),y:Math.max(0,b.pos.y+move[1])}}else{const it=itemOf(selected);it.x=(it.x||0)+move[0];it.y=(it.y||0)+move[1]}changed()}
   else if(e.key==='Delete'&&selected.startsWith('block:')){e.preventDefault();removeBlock(selected)}
