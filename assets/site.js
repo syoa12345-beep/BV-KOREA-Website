@@ -155,7 +155,7 @@ const baseRenderDetail3=renderDetail;
 renderDetail=function(data,id){baseRenderDetail3(data,id);document.querySelectorAll('[data-extra],.page-bg').forEach(x=>x.remove());
   const p=data?.programs?.[id],main=document.querySelector('main'),shown=p&&p.visible!==false,style=(shown&&p.style)||{};
   applyBackground(document.body,style);wallPhoto(document,style);if(!shown||!main||p.blank)return;
-  for(const b of p.blocks||[]){const el=document.createElement('section');el.dataset.extra='';el.style.cssText='max-width:920px;margin:0 auto 36px';el.innerHTML=blockHtml(b);main.appendChild(el)}};
+  let row=null;if((p.blocks||[]).some(b=>b.col)){row=document.createElement('div');row.dataset.extra='';row.className='blk-row';main.appendChild(row)}for(const b of p.blocks||[]){const el=document.createElement('section');if(row){if(b.col)el.dataset.col=b.col}else{el.dataset.extra='';el.style.cssText='max-width:920px;margin:0 auto 36px'}el.innerHTML=blockHtml(b);(row||main).appendChild(el)}};
 
 // 빈 바탕 상세 페이지: p.free 의 조각들을 정한 자리에 놓습니다 (스마트폰은 위에서부터 차례로)
 function freeEl(p,b,previews={}){const el=document.createElement('section'),num=(v,min,max)=>Math.min(max,Math.max(min,Number(v)||0));el.className='free-block';el.style.margin='0 0 18px';
