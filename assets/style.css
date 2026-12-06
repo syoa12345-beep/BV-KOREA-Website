@@ -101,3 +101,10 @@ main .blk-row,.blk-row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-sta
 
 .v-add-step{display:block;margin:6px auto;font-size:12px;border-style:dashed}
 .v-del-step{margin-left:auto;align-self:flex-start;font-size:12px}
+
+.v-pill{display:block;width:fit-content;max-width:100%;margin:10px auto;padding:8px 20px;border-radius:999px;font-weight:800;white-space:pre-wrap}
+.v-pill.warn{background:#ffd23f;color:#1b1400}.v-pill.info{background:#7dd3fc;color:#06121a}
+.v-pill.v-live:focus{background:#0b1422;color:#edf3fb}.v-pill:empty{background:none;font-weight:400;font-size:13px}
+.v-fields{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:14px;font-size:13px}
+.v-fields span{color:var(--muted)}
+.v-version{display:flex;flex-direction:column;gap:10px;align-items:center;min-width:220px;padding:16px;border:1px solid var(--line);border-radius:16px}
