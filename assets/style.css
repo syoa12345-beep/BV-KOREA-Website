@@ -166,3 +166,10 @@ label.switch.plain span::after,label.switch.plain input:checked~span::after{cont
 .v-badge-pick input{width:110px;min-height:0;padding:5px 8px;font-size:12px}
 .v-badge-pick select{width:auto;min-height:0;padding:5px 8px;font-size:12px}
 .subhero .bv-badge.seal{margin:10px auto 12px}
+
+/* 판서봇 고치기 창: 글상자가 늘어나지 않게 */
+.pw-dialog.bot-dlg[open]{display:block;height:auto;max-height:94vh;overflow:auto;width:min(560px,calc(100% - 24px))}
+.bot-dlg .pw-form{display:block}.bot-dlg .field{display:block;flex:none;margin-bottom:12px}
+.bot-dlg textarea{height:110px!important;min-height:110px!important;flex:none}
+.bot-dlg .pal-grid{gap:5px}.bot-dlg .pal{aspect-ratio:auto;height:34px;border-radius:8px}
+.pw-dialog.bot-dlg .pw-form{display:block!important;flex:none!important}.pw-dialog.bot-dlg .field,.pw-dialog.bot-dlg .field:has(textarea){display:block!important;flex:none!important;margin-bottom:12px}.pw-dialog.bot-dlg textarea{flex:none!important;height:110px!important}
