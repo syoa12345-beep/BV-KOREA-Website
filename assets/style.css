@@ -60,3 +60,14 @@ body[data-page="home"] .wrap{width:min(1760px,calc(100% - 64px))}
 body[data-page="home"] .hero{padding:48px 0 40px}
 body[data-page="home"] .cards{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 }
+
+/* 잠금 온오프 스위치 */
+label.switch{display:flex;align-items:center;gap:10px;margin:6px 0;cursor:pointer;font-weight:700}
+label.switch input{position:absolute;opacity:0;width:1px;height:1px}
+label.switch i{position:relative;flex:none;width:52px;height:28px;border-radius:28px;background:#4b5563;transition:background .15s}
+label.switch i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+label.switch input:checked+i{background:#22c55e}
+label.switch input:checked+i::after{left:27px}
+label.switch input:focus-visible+i{outline:2px solid #7dd3fc;outline-offset:2px}
+label.switch span::after{content:" · 꺼짐 (누구나 받음)";color:#fbbf24}
+label.switch input:checked~span::after{content:" · 켜짐";color:#4ade80}
