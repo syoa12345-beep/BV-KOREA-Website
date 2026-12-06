@@ -228,7 +228,10 @@
       "notice": "⚠ 안드로이드 전용\n(아이폰 설치 불가)",
       "highlight": "🚗 블루투스 자동 연결\n차량·이어폰이 연결되면 자동 실행",
       "texts": {},
-      "style": {}
+      "style": {},
+      "badge": "회원전용",
+      "badgeShape": "pill",
+      "badgeAt": "rt"
     },
     "bv-converter": {
       "name": "BV_KOREA TOTAL CONVERTER",
