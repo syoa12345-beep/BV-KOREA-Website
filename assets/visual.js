@@ -389,7 +389,7 @@ function editButton(p,index){
   const v=isNew?{type:'link',label:'다운로드',url:'',note:''}:p.versions[Number(index)];
   if(v.type==='file')return alert('직접 업로드한 파일 항목은 아래 프로그램 관리의 "수정"에서 바꿔 주세요.');
   const dlg=document.createElement('dialog');dlg.className='pw-dialog';
-  dlg.innerHTML=`<form class="pw-form"><h2>${isNew?'버튼 추가':'버튼 고치기'}</h2><div class="field"><label>버튼 이름</label><input name="label" value="${esc(v.label)}" required></div><div class="field"><label>버튼 종류</label><select name="action"><option value="download">파일 다운로드</option><option value="open" ${v.action==='open'?'selected':''}>페이지 연결 (사이트 열기)</option></select></div><div class="field"><label>📁 파일 직접 올리기 (APK 등 · 50MB 이하 · 고르면 링크 주소는 비워 두세요)</label><input type="file" name="upload"></div><div class="field"><label>링크 주소 (파일을 직접 올리면 비워 두세요)</label><input name="url" value="${esc(v.url||'')}" placeholder="${v.lock?'비밀번호로 잠겨 있음 · 비워 두세요':'https://...'}"></div><div class="field"><label>비밀번호 (걸 때만 입력 · 링크 주소는 8자 이상, 직접 올린 파일은 4자 이상)</label><input name="pw" type="password" autocomplete="new-password"></div>${v.lock?'<label class="check"><input type="checkbox" name="unlock"> 잠금 지우기 (주소를 다시 입력해야 함)</label>':''}<div class="status danger" role="alert"></div><div class="admin-actions"><button class="btn primary" type="submit">확인</button><button class="btn" type="button" data-cancel>취소</button>${isNew?'':'<button class="btn warn" type="button" data-del>버튼 삭제</button>'}</div></form>`;
+  dlg.innerHTML=`<form class="pw-form"><h2>${isNew?'버튼 추가':'버튼 고치기'}</h2><div class="field"><label>버튼 이름</label><input name="label" value="${esc(v.label)}" required></div><div class="field"><label>버튼 종류</label><select name="action"><option value="download">파일 다운로드</option><option value="open" ${v.action==='open'?'selected':''}>페이지 연결 (사이트 열기)</option></select></div><div class="field"><label>📁 파일 직접 올리기 (APK 등 · 50MB 이하 · 고르면 링크 주소는 비워 두세요)</label><input type="file" name="upload"></div><div class="field"><label>링크 주소 (파일을 직접 올리면 비워 두세요)</label><input name="url" value="${esc(v.url||'')}" placeholder="${v.lock?'비밀번호로 잠겨 있음 · 비워 두세요':'https://...'}"></div><div class="field"><label>비밀번호 (걸 때만 입력 · 링크 주소는 8자 이상, 직접 올린 파일은 4자 이상)</label><input name="pw" type="password" autocomplete="new-password"></div>${v.lock?'<label class="check"><input type="checkbox" name="unlock"> 잠금 해제 (체크하면 비밀번호 없이 누구나 받음)</label>':''}<div class="status danger" role="alert"></div><div class="admin-actions"><button class="btn primary" type="submit">확인</button><button class="btn" type="button" data-cancel>취소</button>${isNew?'':'<button class="btn warn" type="button" data-del>버튼 삭제</button>'}</div></form>`;
   document.body.appendChild(dlg);dlg.onclose=()=>dlg.remove();
   const f=dlg.querySelector('form'),msg=dlg.querySelector('.status');
   dlg.querySelector('[data-cancel]').onclick=()=>dlg.close();
@@ -398,7 +398,7 @@ function editButton(p,index){
     const file=f.elements.upload.files[0],pw=f.elements.pw.value,unlock=f.elements.unlock&&f.elements.unlock.checked;let url=f.elements.url.value.trim();
     msg.textContent='';
     let locked=null;
-    if(file&&v.lock&&!pw&&!unlock)return msg.textContent='잠긴 버튼입니다. 비밀번호를 함께 입력하거나 "잠금 지우기"를 체크하세요.';
+    if(file&&v.lock&&!pw&&!unlock)return msg.textContent='잠긴 버튼입니다. 비밀번호를 함께 입력하거나 "잠금 해제"를 체크하세요.';
     if(file){if(pw&&pw.length<4)return msg.textContent='비밀번호는 4자 이상으로 입력하세요.';
       const ok=f.querySelector('[type=submit]');ok.disabled=true;ok.textContent='올리는 중…';msg.textContent='파일을 올리는 중입니다. 큰 파일은 1~2분 걸릴 수 있습니다.';
       try{if(pw)locked=await putLockedFile(file,pw);else url=await putFile(file)}catch(err){ok.disabled=false;ok.textContent='확인';return msg.textContent=err.message}
@@ -406,7 +406,7 @@ function editButton(p,index){
     if(url&&!isUrl(url))return msg.textContent='주소는 http:// 또는 https:// 로 시작해야 합니다.';
     if(!file&&pw&&pw.length<8)return msg.textContent='비밀번호는 8자 이상으로 입력하세요.';
     if(!file&&pw&&!url)return msg.textContent='비밀번호를 걸려면 주소도 입력하세요.';
-    if(!file&&v.lock&&url&&!pw&&!unlock)return msg.textContent='잠긴 버튼입니다. 비밀번호를 함께 입력하거나 "잠금 지우기"를 체크하세요.';
+    if(!file&&v.lock&&url&&!pw&&!unlock)return msg.textContent='잠긴 버튼입니다. 비밀번호를 함께 입력하거나 "잠금 해제"를 체크하세요.';
     const next={...v,label:f.elements.label.value.trim()||'다운로드'};
     if(f.elements.action.value==='open')next.action='open';else delete next.action;
     if(locked){next.lock=locked;next.url=''}else if(file){delete next.lock;next.url=url}else if(pw){next.lock=await lockUrl(url,pw);next.url=''}else if(unlock){delete next.lock;next.url=url}else if(!v.lock)next.url=url;
