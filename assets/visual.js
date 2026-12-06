@@ -194,6 +194,17 @@ function liveEdit(p){
       const join=()=>{k.text=steps.map(row=>{const h=row.querySelector('strong'),d=row.querySelector('p'),head=oneLine(h).replace(/\|/g,'/'),desc=d?oneLine(d):'';return desc?`${head}|${desc}`:head}).filter(Boolean).join('\n')};
       live(title,()=>{k.title=oneLine(title)},true);live(note,()=>{k.note=readText(note).trim()});
       steps.forEach(row=>{live(row.querySelector('strong'),join,true);live(row.querySelector('p'),join,true)});
+      // 칸 사이에 순서 끼워 넣기 · 칸 지우기
+      const lines=()=>String(k.text||'').split('\n').map(x=>x.trim()).filter(Boolean);
+      const redraw=list=>{const at=box.scrollTop;k.text=list.join('\n');changed();box.scrollTop=at};
+      const insert=n=>{const list=lines();list.splice(n,0,'새 순서|설명을 쓰세요');redraw(list);
+        const el=box.querySelectorAll('[data-x=edit]')[Number(btn.dataset.i)].closest('section').querySelectorAll('.flow-step strong')[n];
+        if(el){el.focus();getSelection().selectAllChildren(el)}};
+      const adder=n=>{const x=document.createElement('button');x.type='button';x.className='pill pill-btn v-add-step';x.textContent='＋ 여기에 순서 넣기';x.onclick=()=>insert(n);return x};
+      steps.forEach((row,n)=>{row.before(adder(n));
+        const del=document.createElement('button');del.type='button';del.className='pill pill-btn v-del-step';del.textContent='✕';del.title='이 순서 지우기';
+        del.onclick=()=>{if(!confirm(`${n+1}번 순서를 지울까요?`))return;const list=lines();list.splice(n,1);redraw(list)};row.appendChild(del)});
+      if(steps.length)steps[steps.length-1].after(adder(steps.length));
     }
   });
 }

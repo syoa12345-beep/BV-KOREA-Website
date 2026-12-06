@@ -98,3 +98,6 @@ main .blk-row,.blk-row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-sta
 @media(min-width:900px){.blk-row>section[data-col="50"]{flex-basis:calc(50% - 10px)}.blk-row>section[data-col="33"]{flex-basis:calc(33.333% - 14px)}.blk-row>section[data-col="67"]{flex-basis:calc(66.667% - 7px)}}
 .v-cols{display:flex;gap:6px;justify-content:center;align-items:center;margin-bottom:6px;font-size:12px;color:var(--muted)}
 .v-cols .on{background:#7de3f4;color:#06121a;font-weight:800}
+
+.v-add-step{display:block;margin:6px auto;font-size:12px;border-style:dashed}
+.v-del-step{margin-left:auto;align-self:flex-start;font-size:12px}
