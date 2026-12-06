@@ -14,13 +14,20 @@ function travel(from,to){if(!from.length)return;to.push(last);last=from.pop();da
 const undo=()=>travel(past,future),redo=()=>travel(future,past);
 document.addEventListener('keydown',e=>{if(box.hidden||!(e.ctrlKey||e.metaKey)||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable||box.ownerDocument.querySelector('dialog[open]'))return;const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();redo()}});
 const status=(t,isBad)=>{message=t;bad=!!isBad;const s=box.querySelector('#vStatus');if(s){s.textContent=t;s.className='status'+(bad?' danger':'')}};
-const close=()=>{box.hidden=true;document.body.style.overflow=''};
+const close=()=>{const pe=document.querySelector('.pk-edit');if(pe)pe.remove();box.hidden=true;document.body.style.overflow=''};
 const open=()=>{render();box.hidden=false;document.body.style.overflow='hidden'};
 function render(){
   if(!data)return;
   if(view&&data.programs[view])return renderDetailEditor(view);
   view='';box.querySelector('.v-panel')?.remove();
   box.dataset.view='home';
+  // 분홍이: 첫 화면 편집 중에 잡고 끌어 옮기면 모든 화면에서 그 자리에 뜹니다
+  if(window.BV_PK){if(!document.getElementById('pkCss')){const st=document.createElement('style');st.id='pkCss';st.textContent=BV_PK.css+'#pk.pk-edit{outline:2px dashed #7de3f4;outline-offset:6px;cursor:grab;touch-action:none;z-index:99999}#pk.pk-edit #pkt{display:block!important}';document.head.appendChild(st)}
+    const old=document.querySelector('.pk-edit');if(old)old.remove();
+    const k=BV_PK.make();k.classList.add('pk-edit');k.title='잡고 끌어서 옮기세요';BV_PK.place(k,data.page.mascot);
+    k.querySelector('#pkt').textContent='끌어서 원하는 곳에 놓으세요 · 저장하면 반영됩니다';
+    k.onpointerdown=e=>{e.preventDefault();k.setPointerCapture(e.pointerId);const mv=ev=>{const r=Math.max(0,Math.min(95,(innerWidth-ev.clientX-k.offsetWidth/2)/innerWidth*100)),b=Math.max(0,Math.min(90,(innerHeight-ev.clientY-k.offsetHeight/2)/innerHeight*100));data.page.mascot={r:Math.round(r*10)/10,b:Math.round(b*10)/10};BV_PK.place(k,data.page.mascot)};const up=()=>{k.removeEventListener('pointermove',mv);k.removeEventListener('pointerup',up);setDirty();status('분홍이 위치를 바꿨습니다. 「저장」을 눌러 주세요.')};k.addEventListener('pointermove',mv);k.addEventListener('pointerup',up)};
+    document.body.appendChild(k)}
   const top=box.scrollTop;
   box.innerHTML=`<header class="wrap topbar"><span class="brand">BV <span>KOREA</span></span><nav class="nav"><span>PROGRAMS</span><span>관리자 (고치는 중)</span></nav></header><main class="wrap"><section class="hero"><div class="kicker">INDEPENDENT SOFTWARE STUDIO</div><h1>Tools made for<br><span style="color:var(--cyan)">your workflow.</span></h1><p data-intro-edit data-edit="intro">${esc(data.intro||'소개 문구를 입력하세요')}</p></section><section><div class="section-head"><div><div class="kicker">OUR SOFTWARE</div><h2>프로그램</h2></div><p>제품을 선택해 상세 정보와 다운로드를 확인하세요.</p></div><div class="cards">${sortedPrograms(data,true).map(([id,p])=>{const img=previews[p.image]||safeImg(p.image);return `<div class="program-card" data-id="${esc(id)}"><div style="display:flex;justify-content:flex-end;gap:6px"><button type="button" class="pill pill-btn" data-move="-1" aria-label="앞으로 옮기기">◀</button><button type="button" class="pill pill-btn" data-move="1" aria-label="뒤로 옮기기">▶</button></div><div class="symbol${img?' has-img':''}" data-edit="image" title="아이콘 바꾸기">${img?`<img src="${esc(img)}" alt="">`:esc(p.symbol||'BV')}</div><div class="eyebrow">${esc(p.eyebrow||'SOFTWARE')}${p.visible===false?' · 비공개':''}</div><h3 data-edit="name">${esc(p.name)}</h3><p data-edit="description">${esc(p.description||'소개 문구를 입력하세요')}</p><button type="button" class="card-bottom btn" data-detail>${p.detail===false?'＋ 상세 페이지 만들기':'상세 페이지 꾸미기 ↗'}</button></div>`}).join('')}<button type="button" class="program-card v-add">＋ 새 프로그램</button></div></section></main><footer class="wrap footer"><span>© BV KOREA · SOFTWARE STUDIO</span><span>Independent tools. Thoughtful workflow.</span></footer><div class="v-bar"><button type="button" class="btn primary" id="vSave">저장</button><button type="button" class="btn" id="vPreview">👁 미리보기</button><button type="button" class="btn" id="vUndo" ${past.length?'':'disabled'}>↶ 되돌리기</button><button type="button" class="btn" id="vRedo" ${future.length?'':'disabled'}>↷ 다시 실행</button><button type="button" class="btn primary" id="vCard">＋ 빈 카드</button><button type="button" class="btn" data-addblock="text">＋ 글</button><button type="button" class="btn" data-addblock="image">＋ 사진</button><button type="button" class="btn" data-addblock="youtube">＋ 유튜브</button><button type="button" class="btn" id="vStyle">꾸미기</button><button type="button" class="btn" id="vBg">바탕</button><button type="button" class="btn" id="vMusic">🎵 배경음</button><button type="button" class="btn" id="vCards">카드 전체</button><button type="button" class="btn" id="vClose">자세한 관리 (삭제·상세 설명)</button><span id="vStatus" role="status" class="status${bad?' danger':''}">${esc(message)}</span></div><input type="file" id="vFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>`;
   decorate();
@@ -184,6 +191,7 @@ function detailPhotos(p){const list=p.gallery||[];const dlg=modal(`<h2>${esc(p.n
 // 상세 페이지 편집 화면 (실제 상세 페이지와 같은 순서)
 function renderDetailEditor(id){
   box.dataset.view='detail';
+  const pe=document.querySelector('.pk-edit');if(pe)pe.remove();
   if(data.programs[id].blank)return renderBlankEditor(id);
   const p=data.programs[id],top=box.scrollTop,img=previews[p.image]||safeImg(p.image),vid=ytId(p.youtube);
   const b=(act,text)=>`<button type="button" class="pill pill-btn" data-d="${act}">${text}</button>`;
