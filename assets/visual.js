@@ -476,11 +476,13 @@ function addProgram(){
   let base=slugify(name);if(!ID_RE.test(base))base='app';
   let id=base,n=2;while(data.programs[id]||(id==='app'))id=`${base}-${n++}`;
   const order=Math.max(0,...Object.values(data.programs).map(p=>p.order||0))+1;
-  data.programs[id]={name,eyebrow:'SOFTWARE',symbol:name.slice(0,2).toUpperCase(),image:'',order,visible:true,detail:true,version:'',platforms:'',description:'한 줄 소개를 쓰세요',longDescription:'이 프로그램이 무엇을 해 주는지 두세 줄로 쓰세요.',repository:'',youtube:'',features:['첫 번째 기능을 쓰세요','두 번째 기능을 쓰세요','세 번째 기능을 쓰세요'],versions:[],
-    blocks:[{type:'steps',id:'b'+Date.now().toString(36),title:'설치 방법',text:'파일 받기|다운로드 버튼을 눌러 파일을 받습니다.\n실행하기|받은 파일을 눌러 설치합니다.\n사용하기|처음에 할 일을 쓰세요.',note:'※ 알아둘 점이 있으면 여기에 쓰세요.'}]};
+  data.programs[id]={name,eyebrow:'SOFTWARE',symbol:name.slice(0,2).toUpperCase(),image:'',order,visible:true,detail:true,version:'',platforms:'',description:'한 줄 소개를 쓰세요',longDescription:'이 프로그램이 무엇을 해 주는지 두세 줄로 쓰세요.',repository:'',youtube:'',features:['첫 번째 기능을 쓰세요','두 번째 기능을 쓰세요','세 번째 기능을 쓰세요'],versions:[{type:'link',label:'다운로드',url:'',note:'버튼 아래에 보일 설명',version:''}],
+    blocks:[{type:'steps',id:'b'+Date.now().toString(36),title:'설치 방법',text:'파일 받기|다운로드 버튼을 눌러 파일을 받습니다.\n실행하기|받은 파일을 눌러 설치합니다.\n사용하기|처음에 할 일을 쓰세요.',note:'※ 알아둘 점이 있으면 여기에 쓰세요.'},
+      {type:'text',id:'u'+Date.now().toString(36),col:50,align:'left',text:'■ 사용 방법\n- 여기에 쓰는 방법을 쓰세요'},
+      {type:'text',id:'k'+Date.now().toString(36),col:50,align:'left',text:'■ 알아두세요\n- 여기에 주의할 점을 쓰세요'}]};
   // 만들자마자 기본 틀이 채워진 상세 페이지를 엽니다
   view=id;selected='';box.scrollTop=0;changed();box.scrollTop=0;
-  status('기본 틀을 만들었습니다. 글을 눌러 바꾸고, 다운로드 버튼을 넣은 뒤 「저장」하세요.');
+  status('기본 틀을 만들었습니다. 글을 눌러 바꾸고, 「파일·주소·비밀번호」에서 파일을 넣은 뒤 「저장」하세요.');
 }
 const oldList=window.renderList;
 window.renderList=function(...a){const r=oldList.apply(this,a);
