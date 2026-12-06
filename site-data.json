@@ -439,25 +439,14 @@
         "y": 856
       },
       {
-        "id": "botmxbvyhzr",
-        "bot": "glasses",
-        "text": "안녕하세요, BV korea\n판서봇 안경이예요\n판서PRO에서 만나요",
-        "show": "home",
-        "mode": "page",
-        "x": 35.1,
-        "y": 183,
-        "s": 127,
-        "color": "#383838"
-      },
-      {
         "id": "botmxbvztl6",
         "bot": "nemo",
         "text": "안녕하세요, BV korea\n판서봇 네모예요\n판서PRO에 살기로 했어요",
         "show": "home",
         "mode": "page",
-        "x": 51,
-        "y": 139,
-        "s": 239
+        "x": 42.6,
+        "y": 335,
+        "s": 171
       },
       {
         "id": "botmxbw0j2b",
