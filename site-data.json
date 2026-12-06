@@ -427,10 +427,48 @@
     ],
     "style": {},
     "items": {},
-    "mascot": {
-      "r": 36.6,
-      "b": 67.6,
-      "s": 175
-    }
+    "bots": [
+      {
+        "id": "default",
+        "bot": "pinky",
+        "text": "안녕하세요, BV korea 안내양 분홍이예요 🎀",
+        "show": "all",
+        "s": 88,
+        "mode": "page",
+        "x": 64.2,
+        "y": 871
+      },
+      {
+        "id": "botmxbvyhzr",
+        "bot": "glasses",
+        "text": "안녕하세요, BV korea\n판서봇 안경이예요\n판서PRO에서 만나요",
+        "show": "home",
+        "mode": "page",
+        "x": 29.8,
+        "y": 177,
+        "s": 130,
+        "color": "#383838"
+      },
+      {
+        "id": "botmxbvztl6",
+        "bot": "nemo",
+        "text": "안녕하세요, BV korea\n판서봇 네모예요\n판서PRO에 살기로 했어요",
+        "show": "home",
+        "mode": "page",
+        "x": 56.1,
+        "y": 356,
+        "s": 140
+      },
+      {
+        "id": "botmxbw0j2b",
+        "bot": "robo",
+        "text": "안녕하세요, BV korea\n판서봇 로보예요",
+        "show": "home",
+        "mode": "page",
+        "x": 40.7,
+        "y": 379,
+        "s": 126
+      }
+    ]
   }
 }
