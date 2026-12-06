@@ -56,9 +56,14 @@
         {
           "type": "link",
           "label": "프로그램 실행",
-          "url": "https://syoa12345-beep.github.io/BV-KOREA/",
+          "url": "",
           "note": "웹에서 바로 사용하는 프로그램입니다.",
-          "action": "open"
+          "action": "open",
+          "lock": {
+            "s": "gWaFnVc84zSKCgOntYPYeA==",
+            "i": "UnJJMFeiZp/lvWMf",
+            "d": "B4Ogo37SJM6vZm4zLc6rwK2BZrRnuz/L+nF75GrQR8iidaTHGm5qw/03VxW+4K1WGsYI9f27K0P2bQ=="
+          }
         }
       ],
       "youtube": "",
