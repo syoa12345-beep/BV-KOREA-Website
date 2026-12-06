@@ -216,13 +216,21 @@ function renderDetailEditor(id){
 // ---- 회원전용 · 구독자 전용 배지 ----
 function badgePicker(host,p,before){
   if(!host)return;
-  if(p.badge){host.classList.add('has-badge');const m=badgeMark(p.badge);if(before)m.classList.add('at-'+badgeAt(p.badgeAt));host.appendChild(m)}
-  const wrap=document.createElement('label');wrap.className='v-badge-pick';
-  const list=['',...BADGES,...(p.badge&&!BADGES.includes(p.badge)?[p.badge]:[])];
-  wrap.innerHTML=`배지 <select>${list.map(v=>`<option value="${esc(v)}" ${(p.badge||'')===v?'selected':''}>${esc(v||'없음')}</option>`).join('')}</select>${p.badge?` 위치 <select data-at-pick>${BADGE_SPOTS.map(([v,t])=>`<option value="${v}" ${badgeAt(p.badgeAt)===v?'selected':''}>${t}</option>`).join('')}</select>`:''}`;
-  const spotPick=wrap.querySelector('[data-at-pick]');if(spotPick)spotPick.onchange=e=>{const at=box.scrollTop;p.badgeAt=e.target.value;changed();box.scrollTop=at};
-  wrap.querySelector('select').onchange=e=>{const at=box.scrollTop;if(e.target.value)p.badge=e.target.value;else delete p.badge;changed();box.scrollTop=at};
-  wrap.onclick=wrap.onpointerdown=e=>e.stopPropagation();
+  let mark=null;
+  if(p.badge){host.classList.add('has-badge');mark=badgeMark(p.badge,p.badgeShape);if(before)mark.classList.add('at-'+badgeAt(p.badgeAt));host.appendChild(mark)}
+  const wrap=document.createElement('div');wrap.className='v-badge-pick';
+  const opt=(list,now)=>list.map(([v,t])=>`<option value="${v}" ${now===v?'selected':''}>${t}</option>`).join('');
+  wrap.innerHTML=`<span>배지</span><select data-shape aria-label="배지 모양">${opt([['','없음'],...BADGE_SHAPES],p.badge?badgeShape(p.badgeShape):'')}</select>${p.badge?`<input data-text maxlength="14" value="${esc(p.badge)}" placeholder="배지에 쓸 글" aria-label="배지 글">${before?`<select data-at-pick aria-label="배지 위치">${opt(BADGE_SPOTS,badgeAt(p.badgeAt))}</select>`:''}`:''}`;
+  const again=()=>{const at=box.scrollTop;changed();box.scrollTop=at};
+  wrap.querySelector('[data-shape]').onchange=e=>{const v=e.target.value,fresh=!p.badge;
+    if(!v){delete p.badge;delete p.badgeShape;delete p.badgeAt;return again()}
+    p.badgeShape=v;if(fresh)p.badge='회원전용';again();
+    // 새로 만든 배지는 글을 바로 바꿀 수 있게 골라 둡니다
+    if(fresh){const id=Object.keys(data.programs).find(k=>data.programs[k]===p),input=box.querySelector(before?`[data-id="${id}"] [data-text]`:'[data-badge-slot] [data-text]');if(input){input.focus();input.select()}}};
+  // 글은 치는 대로 반영 (화면을 다시 그리지 않아 「저장」이 그대로 눌립니다)
+  const input=wrap.querySelector('[data-text]');if(input){input.oninput=()=>{const t=input.value.trim();if(t){p.badge=t;mark.textContent=t;setDirty();status('저장을 눌러야 반영됩니다.')}};input.onchange=()=>{input.value=p.badge;track()}}
+  const spot=wrap.querySelector('[data-at-pick]');if(spot)spot.onchange=e=>{p.badgeAt=e.target.value;again()};
+  wrap.onclick=wrap.onpointerdown=wrap.ondblclick=e=>e.stopPropagation();
   if(before)before.before(wrap);else host.appendChild(wrap);
 }
 
