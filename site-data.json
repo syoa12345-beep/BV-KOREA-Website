@@ -484,30 +484,39 @@
         "text": "회원전용",
         "show": "home",
         "s": 70,
-        "mode": "page",
-        "x": 59.7,
-        "y": 856
+        "at": {
+          "card": "bv-studio",
+          "corner": "tr",
+          "dx": 6,
+          "dy": -34
+        }
       },
       {
         "id": "botmxbvztl6",
         "bot": "nemo",
         "text": "안녕하세요, BV korea\n판서봇 네모예요\n판서PRO에 살기로 했어요",
         "show": "home",
-        "mode": "page",
-        "x": 46.4,
-        "y": 337,
         "s": 171,
-        "color": "#9d174d"
+        "color": "#9d174d",
+        "at": {
+          "card": "bv-panseo-pro",
+          "corner": "tr",
+          "dx": -24,
+          "dy": -70
+        }
       },
       {
         "id": "botmxbw0j2b",
         "bot": "robo",
         "text": "회원전용",
         "show": "home",
-        "mode": "page",
-        "x": 39.9,
-        "y": 865,
-        "s": 64
+        "s": 64,
+        "at": {
+          "card": "bv-player-apk",
+          "corner": "tr",
+          "dx": 6,
+          "dy": -30
+        }
       }
     ],
     "music": {
