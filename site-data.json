@@ -460,6 +460,13 @@
     "texts": {},
     "blocks": [
       {
+        "type": "text",
+        "where": "top",
+        "align": "center",
+        "id": "muse-invite",
+        "text": "나를 위한 개인 AI 에이전트, Muse를 만나보세요.\n가입 후 48시간 이내에 설정에서 이 코드를 사용하시면 우리 모두 Muse 토큰 10억개를 받을 수 있어요!\n\n코드: S27055\nhttps://muse.ai/join"
+      },
+      {
         "type": "image",
         "where": "bottom",
         "src": "assets/programs/page-1796267186617.webp",
