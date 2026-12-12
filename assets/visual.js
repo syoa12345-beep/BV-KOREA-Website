@@ -88,12 +88,41 @@ function botEditors(){
   const list=botList();
   list.forEach(it=>{
     const k=BV_PK.make(it);k.classList.add('pk-edit');k.title='잡고 끌어서 옮기고, 누르면 말풍선 글을 고칩니다';
-    const put=()=>{if(it.mode==='page')BV_PK.place(k,it,it.y-box.scrollTop);else BV_PK.place(k,it)};
-    put();box.addEventListener('scroll',put);
-    let moved=false;
+    const anchorEl=()=>{if(!it.at||!it.at.card)return null;const c=String(it.at.card);
+      return c.startsWith('block:')?box.querySelector('[data-card="'+c.slice(6)+'"]'):box.querySelector('.program-card[data-id="'+c+'"]')};
+    const put=()=>{const a=anchorEl();
+      if(a){const r=a.getBoundingClientRect(),dx=Number(it.at.dx)||0,dy=Number(it.at.dy)||0,cn=it.at.corner||'tr';
+        k.style.position='fixed';k.style.right='auto';k.style.bottom='auto';
+        k.style.left=(cn[1]==='l'?r.left+dx:r.right-dx-k.offsetWidth)+'px';
+        k.style.top=(cn[0]==='t'?r.top+dy:r.bottom-dy-k.offsetHeight)+'px';
+        if(it.s)k.style.width='min('+it.s+'px,34vw)';return}
+      if(it.mode==='page')BV_PK.place(k,it,it.y-box.scrollTop);else BV_PK.place(k,it)};
+    put();box.addEventListener('scroll',put);addEventListener('resize',put);
+    let moved=false,over=null;
+    const cardAt=(x,y)=>{for(const el of box.querySelectorAll('.program-card[data-id],[data-card]')){const r=el.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return el}return null};
     k.onpointerdown=e=>{e.preventDefault();k.setPointerCapture(e.pointerId);moved=false;const x0=e.clientX,y0=e.clientY;
-      const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<5)return;moved=true;it.mode='page';delete it.r;delete it.b;it.x=Math.round(Math.max(0,Math.min(98,(ev.clientX-k.offsetWidth/2)/innerWidth*100))*10)/10;it.y=Math.round(Math.max(0,ev.clientY-k.offsetHeight/2+box.scrollTop));put()};
-      const up=()=>{k.removeEventListener('pointermove',mv);k.removeEventListener('pointerup',up);if(moved){setDirty();status('판서봇 위치를 바꿨습니다. 「저장」을 눌러 주세요.')}else editBot(it)};
+      const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<5)return;moved=true;
+        k.style.position='fixed';k.style.right='auto';k.style.bottom='auto';
+        k.style.left=(ev.clientX-k.offsetWidth/2)+'px';k.style.top=(ev.clientY-k.offsetHeight/2)+'px';
+        const el=cardAt(ev.clientX,ev.clientY);
+        if(over&&over!==el)over.style.outline='';
+        over=el;if(over)over.style.outline='3px solid #7de3f4'};
+      const up=ev=>{k.removeEventListener('pointermove',mv);k.removeEventListener('pointerup',up);
+        if(over)over.style.outline='';
+        if(!moved){editBot(it);return}
+        const el=cardAt(ev.clientX,ev.clientY);
+        if(el){const r=el.getBoundingClientRect(),bl=ev.clientX-k.offsetWidth/2,bt=ev.clientY-k.offsetHeight/2;
+          const cn=(ev.clientY<r.top+r.height/2?'t':'b')+(ev.clientX<r.left+r.width/2?'l':'r');
+          it.at={card:el.dataset.card?'block:'+el.dataset.card:el.dataset.id,corner:cn,
+            dx:Math.round(cn[1]==='l'?bl-r.left:r.right-(bl+k.offsetWidth)),
+            dy:Math.round(cn[0]==='t'?bt-r.top:r.bottom-(bt+k.offsetHeight))};
+          delete it.mode;delete it.x;delete it.y;delete it.r;delete it.b;
+          setDirty();status('판서봇을 카드에 붙였습니다. 「저장」을 눌러 주세요.')}
+        else{delete it.at;it.mode='page';delete it.r;delete it.b;
+          it.x=Math.round(Math.max(0,Math.min(98,(ev.clientX-k.offsetWidth/2)/innerWidth*100))*10)/10;
+          it.y=Math.round(Math.max(0,ev.clientY-k.offsetHeight/2+box.scrollTop));
+          setDirty();status('판서봇 위치를 바꿨습니다. 카드 위에 놓으면 카드에 붙습니다. 「저장」을 눌러 주세요.')}
+        over=null;put()};
       k.addEventListener('pointermove',mv);k.addEventListener('pointerup',up)};
     const g=document.createElement('span');g.textContent='⇲';g.title='끌어서 크기 조절 (판서봇 위에서 마우스 휠도 됩니다)';g.style.cssText='position:absolute;left:-16px;bottom:-16px;width:32px;height:32px;line-height:30px;text-align:center;font-size:18px;color:#06121a;border-radius:8px;background:#7de3f4;border:2px solid #fff;cursor:nesw-resize;z-index:5;touch-action:none';k.appendChild(g);
     g.onpointerdown=e=>{e.preventDefault();e.stopPropagation();g.setPointerCapture(e.pointerId);const w0=k.offsetWidth,x0=e.clientX;const mv=ev=>{it.s=Math.round(Math.max(50,Math.min(500,w0-(ev.clientX-x0))));put()};const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);setDirty();status('판서봇 크기를 바꿨습니다. 「저장」을 눌러 주세요.')};g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up)};

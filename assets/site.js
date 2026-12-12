@@ -23,7 +23,7 @@ function fileButton(v,idx){if(!v.fileId)return `<span class="pill disabled">파�
 function symbolHtml(p){const img=safeImg(p.image);return img?`<div class="symbol has-img" data-fallback="${escapeHtml(p.symbol||'BV')}"><img src="${escapeHtml(img)}" alt="" loading="lazy"></div>`:`<div class="symbol">${escapeHtml(p.symbol||'BV')}</div>`}
 function fmtSize(n){n=Number(n)||0;if(!n)return '';const u=['B','KB','MB','GB'];let i=0;while(n>=1024&&i<3){n/=1024;i++}return `${n.toFixed(i?1:0)}${u[i]}`}
 
-function renderHome(data){const root=document.querySelector('#programCards');if(!root||!data)return;const list=sortedPrograms(data,false);root.innerHTML=list.length?list.map(([id,p])=>`<a class="program-card" href="${escapeHtml(programHref(id,p))}">${symbolHtml(p)}<div class="eyebrow">${escapeHtml(p.eyebrow||'SOFTWARE')}</div><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description)}</p>${p.version?`<div class="card-meta">v${escapeHtml(String(p.version).replace(/^v/i,''))}${p.platforms?` · ${escapeHtml(p.platforms)}`:''}</div>`:p.platforms?`<div class="card-meta">${escapeHtml(p.platforms)}</div>`:''}<div class="card-bottom"><span>프로그램 자세히 보기</span><span class="arrow">↗</span></div></a>`).join(''):`<p class="empty-note">등록된 프로그램이 없습니다.</p>`;document.querySelectorAll('[data-brand]').forEach(x=>x.textContent=data.brand||'BV KOREA');const intro=document.querySelector('[data-intro]');if(intro)intro.textContent=data.intro||''}
+function renderHome(data){const root=document.querySelector('#programCards');if(!root||!data)return;const list=sortedPrograms(data,false);root.innerHTML=list.length?list.map(([id,p])=>`<a class="program-card" data-id="${escapeHtml(id)}" href="${escapeHtml(programHref(id,p))}">${symbolHtml(p)}<div class="eyebrow">${escapeHtml(p.eyebrow||'SOFTWARE')}</div><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description)}</p>${p.version?`<div class="card-meta">v${escapeHtml(String(p.version).replace(/^v/i,''))}${p.platforms?` · ${escapeHtml(p.platforms)}`:''}</div>`:p.platforms?`<div class="card-meta">${escapeHtml(p.platforms)}</div>`:''}<div class="card-bottom"><span>프로그램 자세히 보기</span><span class="arrow">↗</span></div></a>`).join(''):`<p class="empty-note">등록된 프로그램이 없습니다.</p>`;document.querySelectorAll('[data-brand]').forEach(x=>x.textContent=data.brand||'BV KOREA');const intro=document.querySelector('[data-intro]');if(intro)intro.textContent=data.intro||''}
 
 function renderDetail(data,id){const p=data?.programs?.[id];if(!p||p.visible===false){{document.title='프로그램을 찾을 수 없습니다 | BV KOREA';document.querySelector('[data-name]').textContent='프로그램을 찾을 수 없습니다';document.querySelector('[data-description]').textContent='삭제되었거나 현재 공개되지 않은 프로그램입니다.';const g=document.querySelector('.detail-grid');if(g)g.remove()}return}
 document.title=`${p.name} | BV KOREA`;document.querySelector('[data-name]').textContent=p.name;document.querySelector('[data-eyebrow]').textContent=p.eyebrow||'BV KOREA SOFTWARE';document.querySelector('[data-description]').textContent=p.longDescription||p.description;
@@ -93,7 +93,7 @@ function applyPage(root,data,previews={}){const page=data.page||{},texts=page.te
   root.querySelectorAll('.page-block,.page-bg,.card-board').forEach(x=>x.remove());wallPhoto(root,style,previews);
   const programs=root.querySelector('.cards')?.closest('section');if(!programs)return;
   const main=programs.parentNode,els={hero:main.querySelector('.hero'),programs};
-  (page.blocks||[]).forEach((b,i)=>{const el=document.createElement('section');el.className='page-block';el.dataset.block=i;el.style.margin='36px 0';el.innerHTML=blockHtml(b,previews);const n=Number(style.textSize);if(n>=11&&n<=28)el.style.fontSize=n+'px';els[b.id||'b'+i]=el;if(b.type==='card'){el.classList.add('page-card');el.style.margin='0';if(b.pos)floatAt(el,b.pos);let board=main.querySelector(':scope>.card-board');if(!board){board=document.createElement('div');board.className='card-board';main.appendChild(board)}board.appendChild(el);delete els[b.id||'b'+i];return}if(b.type==='image'&&(b.mode==='background'||b.mode==='pip'))imageMode(root,el,b,previews);else if(b.pos)floatAt(el,b.pos)});
+  (page.blocks||[]).forEach((b,i)=>{const el=document.createElement('section');el.className='page-block';el.dataset.block=i;el.style.margin='36px 0';el.innerHTML=blockHtml(b,previews);const n=Number(style.textSize);if(n>=11&&n<=28)el.style.fontSize=n+'px';els[b.id||'b'+i]=el;if(b.type==='card'){el.classList.add('page-card');el.dataset.cardId=b.id||'';el.style.margin='0';if(b.pos)floatAt(el,b.pos);let board=main.querySelector(':scope>.card-board');if(!board){board=document.createElement('div');board.className='card-board';main.appendChild(board)}board.appendChild(el);delete els[b.id||'b'+i];return}if(b.type==='image'&&(b.mode==='background'||b.mode==='pip'))imageMode(root,el,b,previews);else if(b.pos)floatAt(el,b.pos)});
   fitCards(main);
   pageOrder(page).forEach(id=>{const el=els[id];if(el){el.dataset.sec=id;main.appendChild(el)}});
   const board=main.querySelector(':scope>.card-board');if(board)main.appendChild(board);
@@ -319,6 +319,18 @@ const BV_BOTS_CSS=".bvbot{position:fixed;right:24px;bottom:24px;width:120px;z-in
   const isHome=()=>document.body.dataset.page==='home';
   window.BV_PK={shade,css:BV_BOTS_CSS,bots:BV_BOTS,items,make,place,base:Object.fromEntries(Object.entries(MAIN).map(([k,v])=>[k,v.reduce((a,x)=>Math.abs(x[1]-1)<Math.abs(a[1]-1)?x:a)[0]]))};
   if(/admin/.test(location.pathname))return;
+  const anchorOf=it=>{if(!it.at||!it.at.card)return null;const c=String(it.at.card);
+    return c.startsWith('block:')?document.querySelector('[data-card-id="'+c.slice(6)+'"]'):document.querySelector('.program-card[data-id="'+c+'"]')};
+  const attach=(el,it)=>{const a=anchorOf(it);if(!a)return false;
+    if(getComputedStyle(a).position==='static')a.style.position='relative';
+    const dx=Number(it.at.dx)||0,dy=Number(it.at.dy)||0,cn=it.at.corner||'tr';
+    el.style.position='absolute';el.style.left=el.style.right=el.style.top=el.style.bottom='auto';
+    if(cn[1]==='l')el.style.left=dx+'px';else el.style.right=dx+'px';
+    if(cn[0]==='t')el.style.top=dy+'px';else el.style.bottom=dy+'px';
+    if(it.s)el.style.width='min('+it.s+'px,34vw)';
+    a.appendChild(el);return true};
   const go=()=>{const s=document.createElement('style');s.textContent=BV_BOTS_CSS;document.head.appendChild(s);
-    fetch('site-data.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null).then(d=>{items(d).forEach(it=>{if((it.show||'all')==='home'&&!isHome())return;const k=make(it);place(k,it);k.onclick=()=>k.classList.toggle('off');document.body.appendChild(k)})})};
+    fetch('site-data.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null).then(d=>{items(d).forEach(it=>{if((it.show||'all')==='home'&&!isHome())return;const k=make(it);k.onclick=e=>{e.preventDefault();e.stopPropagation();k.classList.toggle('off')};
+      if(it.at&&it.at.card){let n=0;const tryAttach=()=>{if(attach(k,it))return;if(++n<50)setTimeout(tryAttach,100)};tryAttach()}
+      else{place(k,it);document.body.appendChild(k)}})})};
   document.body?go():addEventListener('DOMContentLoaded',go)})();
