@@ -484,9 +484,12 @@
         "text": "회원전용",
         "show": "all",
         "s": 70,
-        "mode": "page",
-        "x": 59.7,
-        "y": 856
+        "at": {
+          "card": "bv-panseo-pro",
+          "corner": "br",
+          "dx": 81,
+          "dy": 71
+        }
       },
       {
         "id": "botmxbvztl6",
@@ -504,10 +507,13 @@
         "bot": "robo",
         "text": "회원전용",
         "show": "home",
-        "mode": "page",
-        "x": 39.9,
-        "y": 865,
-        "s": 64
+        "s": 64,
+        "at": {
+          "card": "bv-studio",
+          "corner": "bl",
+          "dx": 81,
+          "dy": 71
+        }
       }
     ],
     "music": {
