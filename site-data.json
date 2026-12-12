@@ -482,14 +482,11 @@
         "id": "default",
         "bot": "pinky",
         "text": "회원전용",
-        "show": "all",
+        "show": "home",
         "s": 70,
-        "at": {
-          "card": "bv-panseo-pro",
-          "corner": "br",
-          "dx": 81,
-          "dy": 71
-        }
+        "mode": "page",
+        "x": 59.7,
+        "y": 856
       },
       {
         "id": "botmxbvztl6",
@@ -497,8 +494,8 @@
         "text": "안녕하세요, BV korea\n판서봇 네모예요\n판서PRO에 살기로 했어요",
         "show": "home",
         "mode": "page",
-        "x": 46,
-        "y": 314,
+        "x": 46.4,
+        "y": 337,
         "s": 171,
         "color": "#9d174d"
       },
@@ -507,13 +504,10 @@
         "bot": "robo",
         "text": "회원전용",
         "show": "home",
-        "s": 64,
-        "at": {
-          "card": "bv-studio",
-          "corner": "bl",
-          "dx": 81,
-          "dy": 71
-        }
+        "mode": "page",
+        "x": 39.9,
+        "y": 865,
+        "s": 64
       }
     ],
     "music": {
