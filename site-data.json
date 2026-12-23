@@ -349,8 +349,8 @@
         {
           "type": "link",
           "label": "다운로드",
-          "url": "",
-          "note": "구독자 전용 · 준비 중",
+          "url": "https://github.com/syoa12345-beep/BV-PANSEO-PRO/releases/latest/download/PANSEO_PRO_Setup.exe",
+          "note": "\"Windows의 PC 보호\" 창이 뜨면 「추가 정보」→「실행」",
           "version": ""
         }
       ],
