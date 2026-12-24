@@ -487,6 +487,12 @@
           "url": "",
           "note": "준비 중",
           "version": ""
+        },
+        {
+          "type": "link",
+          "label": "다운로드",
+          "url": "https://syoa12345-beep.github.io/BV-KOREA-Website/assets/files/1798097708738/CalendarClock_Setup_exe.exe",
+          "note": ""
         }
       ],
       "order": 9,
@@ -511,7 +517,9 @@
           "note": "사용 환경: 윈도우 10 · 11 (64비트)\n© 2026 BV_korea. All rights reserved."
         }
       ],
-      "videoTitle": ""
+      "videoTitle": "",
+      "texts": {},
+      "style": {}
     }
   },
   "page": {
