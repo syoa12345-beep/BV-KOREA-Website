@@ -173,3 +173,15 @@ label.switch.plain span::after,label.switch.plain input:checked~span::after{cont
 .bot-dlg textarea{height:110px!important;min-height:110px!important;flex:none}
 .bot-dlg .pal-grid{gap:5px}.bot-dlg .pal{aspect-ratio:auto;height:34px;border-radius:8px}
 .pw-dialog.bot-dlg .pw-form{display:block!important;flex:none!important}.pw-dialog.bot-dlg .field,.pw-dialog.bot-dlg .field:has(textarea){display:block!important;flex:none!important;margin-bottom:12px}.pw-dialog.bot-dlg textarea{flex:none!important;height:110px!important}
+
+/* ---------- 우리 가족 캐릭터 ---------- */
+#family{margin:10px 0 54px}
+.family-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.family-card{border:1px solid var(--line);border-radius:24px;padding:26px 16px 20px;text-align:center;background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--fc) 26%,transparent),transparent 65%),var(--panel);transition:transform .25s,border-color .25s}
+.family-card:hover{transform:translateY(-6px);border-color:var(--fc)}
+.family-card img{width:min(150px,70%);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 14px 22px #0009);animation:family-bob 3.2s ease-in-out infinite}
+.family-card:nth-child(2) img{animation-delay:.4s}.family-card:nth-child(3) img{animation-delay:.8s}.family-card:nth-child(4) img{animation-delay:1.2s}
+@keyframes family-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.family-card h3{margin:14px 0 4px;font-size:22px}
+.family-card p{margin:0;color:var(--muted);font-size:14px;word-break:keep-all}
+@media(max-width:760px){.family-grid{grid-template-columns:repeat(2,1fr)}}

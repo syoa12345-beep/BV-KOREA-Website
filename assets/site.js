@@ -334,3 +334,6 @@ const BV_BOTS_CSS=".bvbot{position:fixed;right:24px;bottom:24px;width:120px;z-in
       if(it.at&&it.at.card){let n=0;const tryAttach=()=>{if(attach(k,it))return;if(++n<50)setTimeout(tryAttach,100)};tryAttach()}
       else{place(k,it);document.body.appendChild(k)}})})};
   document.body?go():addEventListener('DOMContentLoaded',go)})();
+
+/* ---------- 우리 가족 캐릭터: site-data.json page.family, 관리자 화면에서 편집 ---------- */
+(function(){const base=renderHome;renderHome=function(data){base(data);const fam=data&&data.page&&data.page.family;const grid=document.querySelector('#familyGrid');const sec=document.querySelector('#family'),hero=document.querySelector('.hero');if(sec&&hero)hero.after(sec);if(!grid||!fam||!Array.isArray(fam.members)||!fam.members.length)return;const t=document.querySelector('[data-family-title]');if(t&&fam.title)t.textContent=fam.title;const n=document.querySelector('[data-family-note]');if(n&&fam.note)n.textContent=fam.note;grid.innerHTML=fam.members.map(m=>{const img=safeImg(m.img);const color=/^#[0-9a-f]{6}$/i.test(m.color||'')?m.color:'#7de3f4';return `<div class="family-card" style="--fc:${color}">${img?`<img src="${escapeHtml(img)}" alt="${escapeHtml(m.name||'')} 캐릭터" loading="lazy">`:''}<h3>${escapeHtml(m.name||'')}</h3><p>${escapeHtml(m.role||'')}</p></div>`}).join('')}})();

@@ -536,6 +536,36 @@
       ],
       "auto": true,
       "all": true
+    },
+    "family": {
+      "title": "우리 가족을 소개해요",
+      "note": "BV KOREA 프로그램을 함께 만들고 챙기는 비비패밀리예요.",
+      "members": [
+        {
+          "name": "피앙",
+          "role": "큰언니 · 검수와 보안",
+          "img": "assets/family/piang.svg",
+          "color": "#c4b5fd"
+        },
+        {
+          "name": "뮤앙",
+          "role": "둘째 · 프로그램 제작",
+          "img": "assets/family/muyang.svg",
+          "color": "#f9a8d4"
+        },
+        {
+          "name": "앙앙",
+          "role": "셋째 · 화면과 디자인",
+          "img": "assets/family/angang.svg",
+          "color": "#fdba74"
+        },
+        {
+          "name": "미앙",
+          "role": "막내 · 음악과 목소리",
+          "img": "assets/family/miang.svg",
+          "color": "#7dd3fc"
+        }
+      ]
     }
   }
 }
